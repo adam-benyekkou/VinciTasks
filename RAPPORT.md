@@ -50,7 +50,24 @@ Commit local annulé avec `git reset --hard origin/main`.
 
 ### Durée du pipeline avant / après cache
 
-Non applicable : aucun workflow CI n'est encore en place à ce stade.
+Workflow `.github/workflows/ci.yml` (PR #4, branche `ci/premier-pipeline`), première exécution, sans cache :
+
+| Mesure | Durée |
+|---|---|
+| Job `test` (total) | 20 s |
+| Étape `pip install -r requirements-dev.txt` | 7 s |
+| `ruff check .` | < 1 s |
+| `pytest --junitxml=rapport-tests.xml` | 1 s |
+
+Aucun cache n'est configuré : la mesure « après cache » reste à faire (jour suivant).
+
+### Casse volontaire d'un test (étape 9)
+
+- Commit `eb7b283` : `test_health` attend `"status" == "ko"`. Push à 13:50:54 UTC, run rouge (croix sur la PR) à 13:51:26 UTC.
+- Cause lisible dans les logs de l'étape `Run pytest` : `AssertionError: assert 'ok' == 'ko'` puis `FAILED tests/test_tasks.py::test_health`, `Process completed with exit code 1`.
+- `git revert HEAD` → commit `9af486a`, push, run vert en 12 s (`gh pr checks 4` : `test pass 9s`).
+
+**Délai entre le push et la connaissance de l'échec : environ 32 s.** Cette durée compte car l'auteur est encore dans le contexte de son changement : la cause est dans le dernier commit, la correction coûte une minute. Plus le retour est tardif, plus le bug se mélange à d'autres changements, plus il faut chercher, et plus on risque qu'un coéquipier fusionne ou s'appuie sur du code cassé. Un retour rapide garde `main` vert et la boucle de livraison courte.
 
 ### Difficultés rencontrées
 
