@@ -21,7 +21,7 @@ ciblant la branche par défaut (`~DEFAULT_BRANCH`) et actif. Bypass : aucun.
 
 Le ruleset a été créé avec une condition `ref_name` vide : aucune règle ne s'appliquait
 réellement. Il a été corrigé (`include: ["~DEFAULT_BRANCH"]`) puis vérifié via
-`GET /repos/{owner}/{repo}/rules/branches/main`, qui renvoie désormais les trois règles.
+`GET /repos/{owner}/{repo}/rules/branches/main`, qui renvoie les règles actives (cinq après les ajouts du TP 1C et du bonus).
 
 Le dépôt étant pour l'instant mono-utilisateur, le ruleset exige une PR mais aucune
 approbation (GitHub interdit d'approuver sa propre PR). Conséquence assumée : la
@@ -105,6 +105,13 @@ mais n'a pas été exercée par un test dédié.
 - `git revert HEAD` → commit `9af486a`, push, run vert en 12 s (`gh pr checks 4` : `test pass 9s`).
 
 **Délai entre le push et la connaissance de l'échec : environ 32 s.** Cette durée compte car l'auteur est encore dans le contexte de son changement : la cause est dans le dernier commit, la correction coûte une minute. Plus le retour est tardif, plus le bug se mélange à d'autres changements, plus il faut chercher, et plus on risque qu'un coéquipier fusionne ou s'appuie sur du code cassé. Un retour rapide garde `main` vert et la boucle de livraison courte.
+
+### Bonus : commits signés et hook pre-commit
+
+- **Hook pre-commit** : `.pre-commit-config.yaml` lance `ruff` (v0.7.4, même version que `requirements-dev.txt`) avant chaque commit. Test : un fichier contenant `import os` est refusé (`F401`, exit 1, aucun commit créé). `pre-commit==4.0.1` a été ajouté aux dépendances de dev.
+- **Signature SSH** : clé ed25519 dédiée, déclarée sur le compte comme clé de signature, configurée pour ce dépôt seulement. Les commits de la PR #8 sont `verified=true` côté GitHub (`gh api .../commits/<sha>`).
+- **Règle `required_signatures`** ajoutée au ruleset `main` : le contrôle renvoie maintenant cinq règles. Test sur la PR #9 (commit non signé, fermée sans fusion) : checks verts, mais `mergeStateStatus=BLOCKED`, `verified=false reason=unsigned` et `gh pr merge` refusé (exit 1).
+- **Limites** : la clé de signature n'a pas de passphrase (quiconque lit le fichier peut signer à mon nom) ; le hook n'est actif qu'après `pre-commit install`, c'est donc la CI qui reste le contrôle obligatoire.
 
 ### Difficultés rencontrées
 
