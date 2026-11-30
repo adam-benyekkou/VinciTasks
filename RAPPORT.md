@@ -1,13 +1,64 @@
 # Rapport de TP – CI/CD M1
 
-Nom(s) :
-Dépôt :
+Nom(s) : Adam Benyekkou
+Dépôt : https://github.com/adam-benyekkou/VinciTasks
 
 ## Jour 1 – Contrôle des changements et premier pipeline
-- Règles de protection choisies et justification :
-- Preuve du refus de push direct (capture) :
-- Durée du pipeline avant / après cache :
-- Difficultés rencontrées :
+
+### Règles de protection activées et justification
+
+Le contrôle est porté par un **ruleset** nommé `main` (Settings → Rules → Rulesets),
+ciblant la branche par défaut (`~DEFAULT_BRANCH`) et actif. Bypass : aucun.
+
+| Règle | Paramètre | Risque couvert |
+|---|---|---|
+| `pull_request` | `required_approving_review_count: 0` | Empêche tout commit direct sur `main` : chaque changement passe par une PR, donc par un diff relu, tracé et rattaché à une description. Le nombre d'approbations est à 0 faute de second relecteur (dépôt solo) ; la règle reste réglée à 1 dès qu'un collaborateur approuve. |
+| Modèle de PR obligatoire | `.github/pull_request_template.md` | Force à écrire le pourquoi, le comment tester et l'impact sécurité, ce qui rend une régression détectable avant fusion même sans relecteur. |
+| `CODEOWNERS` | `* @adam-benyekkou`, `/.github/workflows/ @adam-benyekkou` | Désigne le propriétaire du code et des workflows CI ; la revue code owner est désactivée tant que le dépôt est solo, mais la règle est prête à être armée avec un binôme. |
+| Rejet des revues obsolètes | `dismiss_stale_reviews_on_push: true` | Un push après approbation annule l'approbation : on ne peut pas faire approuver une version puis glisser des changements non relus sous la même PR. |
+| Interdiction de suppression | `deletion` | Protège `main` d'une suppression accidentelle ou malveillante de la branche, qui emporterait l'historique et le point d'entrée des PR. |
+| Interdiction de réécriture d'historique | `non_fast_forward` | Bloque `force-push` et `rebase` sur la branche protégée : l'historique publié reste auditable et les clones des autres membres ne divergent pas. |
+
+Le ruleset a été créé avec une condition `ref_name` vide : aucune règle ne s'appliquait
+réellement. Il a été corrigé (`include: ["~DEFAULT_BRANCH"]`) puis vérifié via
+`GET /repos/{owner}/{repo}/rules/branches/main`, qui renvoie désormais les trois règles.
+
+Le dépôt étant pour l'instant mono-utilisateur, le ruleset exige une PR mais aucune
+approbation (GitHub interdit d'approuver sa propre PR). Conséquence assumée : la
+protection contre le push direct est réelle, la revue croisée ne l'est pas encore.
+Le passage à `required_approving_review_count: 1` + `require_code_owner_review: true`
+est la seule modification à faire pour l'activer avec un binôme.
+
+Le modèle de Pull Request `.github/pull_request_template.md` impose de décrire le
+pourquoi, le comment tester et l'impact sécurité de chaque changement.
+
+### Preuve du refus de push direct (capture)
+
+```bash
+git checkout main && git pull
+echo "test" >> README.md
+git commit -am "test: push direct interdit"
+git push
+```
+
+Résultat : `remote: error: GH013: Repository rule violations found for refs/heads/main.`
+— `! [remote rejected] main -> main (push declined due to repository rule violations)`.
+
+![Refus du push direct sur main](docs/captures/etape4-push-refuse.png)
+
+Commit local annulé avec `git reset --hard origin/main`.
+
+### Durée du pipeline avant / après cache
+
+Non applicable : aucun workflow CI n'est encore en place à ce stade.
+
+### Difficultés rencontrées
+
+- Le ruleset a d'abord été créé sans condition de branche : il apparaissait « actif »
+  dans l'interface alors qu'aucune règle ne s'appliquait. Symptôme : l'API
+  `/rules/branches/main` renvoyait `[]`. Corrigé en ciblant la branche par défaut.
+- Compte GitHub du binôme inconnu : `CODEOWNERS` ne liste qu'un propriétaire pour
+  l'instant, et la revue croisée prévue à l'étape 5 ne peut pas être exercée à deux.
 
 ## Jour 2 – Build, versionnement et déploiement continu
 
