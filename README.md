@@ -15,6 +15,24 @@ ruff check .                     # analyse de style
 python wsgi.py                   # API sur http://localhost:8000
 ```
 
+## Hook pre-commit
+
+`ruff` s'exécute avant chaque commit. À activer une fois après `pip install -r requirements-dev.txt` :
+
+```bash
+pre-commit install
+```
+
+## Commits signés
+
+Les commits sur `main` doivent être signés (clé SSH de signature) :
+
+```bash
+git config gpg.format ssh
+git config user.signingkey ~/.ssh/<cle-de-signature>.pub
+git config commit.gpgsign true
+```
+
 ## Points d'entrée
 
 | Méthode | Route | Rôle |
