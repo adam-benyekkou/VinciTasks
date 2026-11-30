@@ -12,8 +12,9 @@ ciblant la branche par défaut (`~DEFAULT_BRANCH`) et actif. Bypass : aucun.
 
 | Règle | Paramètre | Risque couvert |
 |---|---|---|
-| `pull_request` (1 approbation exigée) | `required_approving_review_count: 1` | Empêche qu'un commit arrive sur `main` sans qu'un second regard l'ait validé : une erreur de logique ou une régression ne peut pas être intégrée en solo et en silence. |
-| Revue CODEOWNERS obligatoire | `require_code_owner_review: true` + `.github/CODEOWNERS` | Garantit que le propriétaire du code concerné (et des workflows CI) est relu par la bonne personne, donc qu'aucune modification de pipeline ou de code ne passe sans son accord. |
+| `pull_request` | `required_approving_review_count: 0` | Empêche tout commit direct sur `main` : chaque changement passe par une PR, donc par un diff relu, tracé et rattaché à une description. Le nombre d'approbations est à 0 faute de second relecteur (dépôt solo) ; la règle reste réglée à 1 dès qu'un collaborateur approuve. |
+| Modèle de PR obligatoire | `.github/pull_request_template.md` | Force à écrire le pourquoi, le comment tester et l'impact sécurité, ce qui rend une régression détectable avant fusion même sans relecteur. |
+| `CODEOWNERS` | `* @adam-benyekkou`, `/.github/workflows/ @adam-benyekkou` | Désigne le propriétaire du code et des workflows CI ; la revue code owner est désactivée tant que le dépôt est solo, mais la règle est prête à être armée avec un binôme. |
 | Rejet des revues obsolètes | `dismiss_stale_reviews_on_push: true` | Un push après approbation annule l'approbation : on ne peut pas faire approuver une version puis glisser des changements non relus sous la même PR. |
 | Interdiction de suppression | `deletion` | Protège `main` d'une suppression accidentelle ou malveillante de la branche, qui emporterait l'historique et le point d'entrée des PR. |
 | Interdiction de réécriture d'historique | `non_fast_forward` | Bloque `force-push` et `rebase` sur la branche protégée : l'historique publié reste auditable et les clones des autres membres ne divergent pas. |
@@ -21,6 +22,12 @@ ciblant la branche par défaut (`~DEFAULT_BRANCH`) et actif. Bypass : aucun.
 Le ruleset a été créé avec une condition `ref_name` vide : aucune règle ne s'appliquait
 réellement. Il a été corrigé (`include: ["~DEFAULT_BRANCH"]`) puis vérifié via
 `GET /repos/{owner}/{repo}/rules/branches/main`, qui renvoie désormais les trois règles.
+
+Le dépôt étant pour l'instant mono-utilisateur, le ruleset exige une PR mais aucune
+approbation (GitHub interdit d'approuver sa propre PR). Conséquence assumée : la
+protection contre le push direct est réelle, la revue croisée ne l'est pas encore.
+Le passage à `required_approving_review_count: 1` + `require_code_owner_review: true`
+est la seule modification à faire pour l'activer avec un binôme.
 
 Le modèle de Pull Request `.github/pull_request_template.md` impose de décrire le
 pourquoi, le comment tester et l'impact sécurité de chaque changement.
