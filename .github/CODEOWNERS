@@ -1,0 +1,5 @@
+# Propriétaires par défaut : tout le dépôt
+* @adam-benyekkou
+
+# Les workflows CI sont validés par le mainteneur
+/.github/workflows/ @adam-benyekkou
