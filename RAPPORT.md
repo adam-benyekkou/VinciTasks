@@ -59,7 +59,44 @@ Workflow `.github/workflows/ci.yml` (PR #4, branche `ci/premier-pipeline`), prem
 | `ruff check .` | < 1 s |
 | `pytest --junitxml=rapport-tests.xml` | 1 s |
 
-Aucun cache n'est configuré : la mesure « après cache » reste à faire (jour suivant).
+### Cache pip : comparaison de `pip install` (étape 11)
+
+Mesure de la durée de l'étape `pip install -r requirements-dev.txt` (horodatages de `gh run view`) :
+
+| Passage | Cache | Durée |
+|---|---|---|
+| TP 1B (PR #4) | aucun | 7 s |
+| PR #5, 1er passage | `cache: pip`, cache vide (miss, sauvegarde en fin de job) | 4 s |
+| PR #5, 2e passage (relance) | cache restauré (hit) | 3 s |
+| PR #5, 3e passage (relance) | cache restauré (hit) | 3 s |
+
+Le gain est réel mais faible (7 s → 3 s) car les dépendances sont peu nombreuses.
+Les logs confirment `Cache restored successfully` aux relances. Les durées varient d'1 s
+d'un job à l'autre (3 à 4 s) ; le cache vaudra davantage quand les dépendances grossiront.
+
+### Pipeline industrialisé (étapes 10 à 13)
+
+- Jobs `Lint (ruff)` puis `Test (Python 3.11)` et `Test (Python 3.12)` (`needs: lint`, matrice, `fail-fast: false`).
+- Rapport JUnit archivé par `upload-artifact@v4` avec `if: always()`, un artefact par version de Python.
+- `concurrency: ci-${{ github.ref }}` avec `cancel-in-progress: true` : un nouveau push annule le run obsolète de la même branche.
+- Badge CI en tête du `README.md`.
+
+### Pipeline obligatoire (étape 12)
+
+Le ruleset `main` exige désormais les status checks `Lint (ruff)`, `Test (Python 3.11)` et
+`Test (Python 3.12)` (source : GitHub Actions) et `strict_required_status_checks_policy: true`
+(branche à jour avant fusion). `GET /repos/.../rules/branches/main` renvoie la règle
+`required_status_checks` avec ces trois contextes.
+
+Vérification sur la PR #6 (test cassé volontairement, fermée sans fusion) : les deux jobs `Test`
+échouent, `mergeStateStatus=BLOCKED`, et `gh pr merge 6 --merge` répond
+`the base branch policy prohibits the merge` (exit 1).
+
+![Fusion bloquée par la CI rouge](docs/captures/etape12-fusion-bloquee.png)
+
+Limite : la capture est un rendu des commandes `gh` dans le terminal, pas la capture du
+bouton « Merge » grisé dans le navigateur. La règle « à jour avant fusion » est configurée
+mais n'a pas été exercée par un test dédié.
 
 ### Casse volontaire d'un test (étape 9)
 
