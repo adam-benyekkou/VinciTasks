@@ -1,0 +1,38 @@
+name: Rollback production
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à restaurer (ex. 1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  rollback:
+    name: Retour arrière
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      IMAGE: ghcr.io/adam-benyekkou/vincitasks
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Vérifier la présence de l'image
+        run: |
+          if ! docker manifest inspect "${IMAGE}:${VERSION}" >/dev/null 2>&1; then
+            echo "Image introuvable : ${IMAGE}:${VERSION}" >&2
+            exit 1
+          fi
+      - name: Déployer la version demandée
+        run: bash scripts/deploy.sh production "${IMAGE}:${VERSION}"
+      - name: Test de fumée
+        run: bash scripts/smoke-test.sh "$VERSION"
