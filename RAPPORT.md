@@ -213,6 +213,45 @@ Le tag n'est pas laissé au déclencheur `tags: v*.*.*` : un tag poussé avec `G
 - `compose.yaml` reste épinglé manuellement (tag et digest) : une nouvelle version ne le met pas à jour.
 - Le tag `v1.1.0`, une fois créé, est irréversible (ruleset `tags-release`).
 
+### TP 2B : environnements et déploiement continu
+
+**Environnements.** Deux environnements GitHub, chacun limité aux déploiements depuis `main` et depuis un tag `v*` (`custom_branch_policies`) :
+
+| Environnement | Règles de protection |
+|---|---|
+| `recette` | aucune approbation |
+| `production` | un relecteur requis : `adam-benyekkou` (seul membre) ; auto-revue autorisée car travail en solo (`prevent_self_review: false`) |
+
+En binôme, le relecteur serait le binôme et `prevent_self_review` serait activé : l'auteur du run ne pourrait pas approuver son propre déploiement. Les environnements ont été créés par l'API (`PUT /repos/…/environments/{nom}`, puis `POST …/deployment-branch-policies` pour `main` et `v*`) : ce sont des réglages du dépôt, pas des fichiers versionnés.
+
+**Scripts.** `.gitattributes` force `*.sh text eol=lf`, sinon un poste Windows commite des scripts en CRLF et `bash` échoue sur le runner. `scripts/deploy.sh` supprime l'ancien conteneur `vincitasks-<env>` puis lance l'image sur le port 8000 ; `scripts/smoke-test.sh` interroge `/health` pendant 40 s et compare la version renvoyée à la version attendue. Les jobs les appellent par `bash scripts/…` : le bit exécutable n'est pas conservé par Git sous Windows.
+
+**Jobs de déploiement.**
+
+1. Le job `image` expose deux sorties : `version` (`steps.meta.outputs.version`) et `digest` (`steps.build.outputs.digest`, référence immuable `ghcr.io/adam-benyekkou/vincitasks@sha256:…`).
+2. `deploy-recette` (`needs: image`, `environment: recette`, `packages: read`) se connecte à GHCR, déploie l'image **par digest** et lance le test de fumée.
+3. `deploy-production` (`needs: [image, deploy-recette]`, `environment: production`) fait de même, puis écrit dans `$GITHUB_STEP_SUMMARY` un tableau image, version, commit et auteur.
+
+Le digest est utilisé à la place du tag parce qu'un tag est une étiquette mobile alors que le digest est l'empreinte du contenu : le déploiement porte sur exactement l'image testée en recette.
+
+**Déroulé réel (PR #23, fusion `89495f0`).** Le run `CD` #13 (`46658304863`) enchaîne les quatre jobs :
+
+| Job | Début (UTC) | Fin (UTC) | Durée |
+|---|---|---|---|
+| Version (tag semver) | 13:37:33 | 13:37:42 | 9 s |
+| Image (ghcr.io) | 13:37:44 | 13:38:12 | 28 s |
+| Déploiement recette | 13:38:18 | 13:38:31 | 13 s |
+| Déploiement production | 13:38:33 (attente) | 13:40:35 | 1 min 47 s d'attente, 14 s d'exécution |
+
+Le job production est resté en `waiting` de 13:38:33 à 13:40:20, puis a été approuvé manuellement dans l'interface (seul relecteur). Les deux tests de fumée sont verts. Image déployée : `ghcr.io/adam-benyekkou/vincitasks@sha256:0169d2373fb1c7ab2160b46a31b45cc69484b68a826c0faef573a79d65f0e7a7`, version `sha-89495f0`, commit `89495f080235c4202b93455641651adb66e6252d`, auteur `adam-benyekkou` — les quatre champs du résumé de production.
+
+Captures : `docs/captures/etape7-pipeline-valide.png` (les quatre jobs verts) et `docs/captures/etape7-approbation-production.png` (événement d'approbation du run). L'attente elle-même est datée par les statuts de déploiement dans l'annexe F.
+
+**Limites.**
+- La cible est un conteneur Docker sur le runner GitHub, détruit avec la machine : le mécanisme d'environnement et d'approbation est réel, pas la persistance de la production.
+- En solo, l'auto-approbation est autorisée ; la séparation des rôles ne serait effective qu'en binôme avec `prevent_self_review`.
+- `deploy-recette` et `deploy-production` utilisent chacun un runner vierge ; sur un runner auto-hébergé unique, les deux conteneurs se disputeraient le port 8000.
+
 ### Docker Compose durci
 
 `compose.yaml` : image épinglée par version **et** digest (`:1.0.0@sha256:37fbe29f…`, jamais `latest`), `user: "10001:10001"`, `read_only: true` avec `tmpfs: /tmp` (la base SQLite y est écrite), `cap_drop: [ALL]`, `no-new-privileges`, healthcheck Python. Vérifié avec `docker compose up -d` : `healthy`, `/health` → version `1.0.0`, `id` → `uid=10001`, `docker inspect` → `readonly=true capdrop=[ALL]`, et `touch /app/x` → `Read-only file system`.
@@ -230,7 +269,7 @@ Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `cho
 | TP | Branches |
 |---|---|
 | TP 1 (Jour 1, dont les bonus) | `chore/tp1-regles-contribution`, `feat/tp1-priorite-taches`, `docs/tp1-rapport-jour1`, `ci/tp1-premier-pipeline`, `ci/tp1-industrialiser`, `docs/tp1-rapport-1c`, `chore/tp1-commits-signes-precommit`, `docs/tp1-rapport-bonus` |
-| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto` |
+| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement` |
 
 ## Annexe : journaux de preuve
 
