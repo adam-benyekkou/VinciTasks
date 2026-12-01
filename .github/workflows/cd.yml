@@ -39,6 +39,9 @@ jobs:
     name: Image (ghcr.io)
     needs: version
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      digest: ${{ steps.build.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -62,7 +65,8 @@ jobs:
           tags: |
             type=sha
             type=semver,pattern={{version}},value=${{ needs.version.outputs.tag }},enable=${{ needs.version.outputs.tag != '' }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           push: true
@@ -72,3 +76,65 @@ jobs:
             APP_VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy-recette:
+    name: Déploiement recette
+    needs: image
+    runs-on: ubuntu-24.04
+    environment: recette
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ghcr.io/adam-benyekkou/vincitasks
+      VERSION: ${{ needs.image.outputs.version }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Déployer l'image par digest
+        run: bash scripts/deploy.sh recette "${IMAGE}@${DIGEST}"
+      - name: Test de fumée
+        run: bash scripts/smoke-test.sh "$VERSION"
+
+  deploy-production:
+    name: Déploiement production
+    needs: [image, deploy-recette]
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ghcr.io/adam-benyekkou/vincitasks
+      VERSION: ${{ needs.image.outputs.version }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+      COMMIT: ${{ github.sha }}
+      AUTHOR: ${{ github.actor }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Déployer l'image par digest
+        run: bash scripts/deploy.sh production "${IMAGE}@${DIGEST}"
+      - name: Test de fumée
+        run: bash scripts/smoke-test.sh "$VERSION"
+      - name: Résumé de déploiement
+        run: |
+          {
+            echo "## Déploiement en production"
+            echo ""
+            echo "| Champ | Valeur |"
+            echo "|---|---|"
+            echo "| Image | \`${IMAGE}@${DIGEST}\` |"
+            echo "| Version | \`${VERSION}\` |"
+            echo "| Commit | \`${COMMIT}\` |"
+            echo "| Auteur | @${AUTHOR} |"
+          } >> "$GITHUB_STEP_SUMMARY"
