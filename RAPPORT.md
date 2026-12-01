@@ -167,6 +167,8 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 - **Actions épinglées par SHA** (`ci.yml`, `cd.yml`) : les 7 actions utilisées sont référencées par leur commit complet, avec la version en commentaire (`@11d5960a… # v4`). Risque couvert : un tag comme `@v4` est mobile ; si le dépôt de l'action est compromis, un `v4` repointé exécuterait du code malveillant dans notre pipeline, avec accès à `GITHUB_TOKEN`. Un SHA est immuable. Contrepartie : les mises à jour deviennent manuelles (Dependabot pourrait les proposer).
 - **Ruleset `tags-release`** (cible `refs/tags/v*`) : règles `deletion`, `update` et `non_fast_forward`, sans acteur de contournement. Risque couvert : un tag de version qui serait supprimé ou repointé vers un autre commit, alors que l'image `1.0.0` et le digest du rapport en dépendent. La création de nouveaux tags reste libre. Preuve : `git push origin :refs/tags/v1.0.0` et `git push --force origin HEAD:refs/tags/v1.0.0` sont refusés (`push declined due to repository rule violations`, exit 1), et `v1.0.0` pointe toujours sur `175dad9`.
 
+- **Runners à version fixe** : `runs-on: ubuntu-24.04` dans `ci.yml` et `cd.yml` au lieu de `ubuntu-latest`. Risque couvert : `latest` est un label mobile que GitHub repointe vers une nouvelle version d'Ubuntu sans changement dans le dépôt (il désignait déjà Ubuntu 26.04), ce qui peut casser un build qui passait. Contrepartie : la montée de version devient un changement explicite.
+
 Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest.
 
 ### Docker Compose durci
