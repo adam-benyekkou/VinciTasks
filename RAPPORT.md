@@ -164,54 +164,37 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 
 ### Durcissement du pipeline : actions épinglées et tags protégés
 
-- **Actions épinglées par SHA** (`ci.yml`, `cd.yml`) : les 7 actions utilisées sont référencées par leur commit complet, avec la version en commentaire (`@11d5960a… # v4`). Risque couvert : un tag comme `@v4` est mobile ; si le dépôt de l'action est compromis, un `v4` repointé exécuterait du code malveillant dans notre pipeline, avec accès à `GITHUB_TOKEN`. Un SHA est immuable. Contrepartie : les mises à jour deviennent manuelles (Dependabot pourrait les proposer).
+- **Actions épinglées par SHA** (`ci.yml`, `cd.yml`, `release-please.yml`) : les actions utilisées sont référencées par leur commit complet, avec la version en commentaire (`@11d5960a… # v4`). Risque couvert : un tag comme `@v4` est mobile ; si le dépôt de l'action est compromis, un `v4` repointé exécuterait du code malveillant dans notre pipeline, avec accès à `GITHUB_TOKEN`. Un SHA est immuable. Contrepartie : les mises à jour deviennent manuelles (Dependabot pourrait les proposer).
 - **Ruleset `tags-release`** (cible `refs/tags/v*`) : règles `deletion`, `update` et `non_fast_forward`, sans acteur de contournement. Risque couvert : un tag de version qui serait supprimé ou repointé vers un autre commit, alors que l'image `1.0.0` et le digest du rapport en dépendent. La création de nouveaux tags reste libre. Preuve : `git push origin :refs/tags/v1.0.0` et `git push --force origin HEAD:refs/tags/v1.0.0` sont refusés (`push declined due to repository rule violations`, exit 1), et `v1.0.0` pointe toujours sur `175dad9`.
 
 - **Runners à version fixe** : `runs-on: ubuntu-24.04` dans `ci.yml` et `cd.yml` au lieu de `ubuntu-latest`. Risque couvert : `latest` est un label mobile que GitHub repointe vers une nouvelle version d'Ubuntu sans changement dans le dépôt (il désignait déjà Ubuntu 26.04), ce qui peut casser un build qui passait. Contrepartie : la montée de version devient un changement explicite.
 
-- **Versionnement automatique** : le tag de version est créé par le pipeline lui-même (voir la section suivante).
+- **Versionnement automatique** : remplacé par release-please, qui ouvre une PR de release et crée le tag à sa fusion (voir la section suivante).
 
 Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest.
 
-### Versionnement automatique par Conventional Commits
+### Versionnement par release-please (bonus)
 
-**Problème.** Le TP demande de pousser `v1.0.0` à la main. Ce geste est oubliable, et surtout le numéro dépend de la décision d'une personne. Or notre dépôt suit déjà les Conventional Commits : le type de chaque commit dit s'il apporte une fonction, une correction ou une rupture. Le numéro de version peut donc se déduire de l'historique.
+**Pourquoi le script maison a été retiré.** Le premier mécanisme (`.github/scripts/next-version.sh` + job `version`) taguait immédiatement à chaque fusion livrable. release-please, lui, ouvre une PR de release et ne tague qu'à sa fusion. Garder les deux aurait produit deux tags concurrents pour le même commit, ou un tag avant la PR. Le job `version`, les scripts `next-version.sh`/`test-next-version.sh` et le job `release` (qui créait la GitHub Release) ont donc été supprimés. L'historique de l'ancien mécanisme reste dans l'annexe D.
 
-**Règles** (`.github/scripts/next-version.sh`, lu depuis le dernier tag `vX.Y.Z`) :
+**Fonctionnement.** `.github/workflows/release-please.yml` s'exécute à chaque push sur `main` avec l'action `googleapis/release-please-action` (épinglée par SHA) et la configuration `release-please-config.json` / `.release-please-manifest.json` (version courante `1.1.1`). L'action :
+
+1. lit les Conventional Commits depuis le dernier tag ;
+2. ouvre ou met à jour une PR `chore(main): release X.Y.Z` qui ajoute `CHANGELOG.md` et `version.txt` ;
+3. à la fusion de cette PR, crée le tag `vX.Y.Z` et la GitHub Release.
 
 | Commits depuis le dernier tag | Résultat | Exemple |
 |---|---|---|
 | `type!:` ou `BREAKING CHANGE` dans le corps | version majeure | `1.4.2` → `2.0.0` |
 | au moins un `feat:` | version mineure | `1.0.0` → `1.1.0` |
 | au moins un `fix:` ou `perf:` | patch | `1.1.0` → `1.1.1` |
-| uniquement `docs`, `ci`, `chore`, `test`, `refactor` | aucun tag | l'image `sha-…` est publiée quand même |
+| uniquement `docs`, `ci`, `chore`, `test`, `refactor` | aucune PR de release | |
 
-La règle la plus forte l'emporte (un `feat` et un `fix` donnent une version mineure). Les sujets de merge (`Merge pull request …`) sont ignorés : seuls comptent les commits de la PR. Un `feat(api):` avec portée est reconnu.
+**Conséquence sur `cd.yml`.** Le job `version` a disparu. Le job `image` ne tague l'image `X.Y.Z` que lorsqu'il est déclenché par un tag (`type=semver,value=${{ github.ref_name }}`, activé par `startsWith(github.ref, 'refs/tags/v')`). Une fusion sur `main` publie `sha-<commit>` ; le tag publié par release-please déclenche un second run CD qui publie l'image `X.Y.Z` et la déploie. `APP_VERSION` reçoit `X.Y.Z` dans ce run.
 
-**Déroulé dans `cd.yml`**, à chaque push sur `main` :
+**Token et checks.** GitHub ne déclenche pas de workflow pour un événement créé avec `GITHUB_TOKEN`. La PR de release ne lancerait donc pas la CI et resterait bloquée par les checks requis, et le tag ne déclencherait pas CD. Le workflow utilise `secrets.RELEASE_PLEASE_TOKEN` (PAT fine-grained, `Contents` + `Pull requests` en écriture) quand il existe, avec `GITHUB_TOKEN` en secours. Sans ce secret, il faut lancer la CI à la main sur la branche de release. C'est la limite à connaître avant de merger une PR de release.
 
-1. Le job `version` récupère l'historique complet (`fetch-depth: 0`) et exécute le script. Si HEAD porte déjà un tag `vX.Y.Z`, le script le réutilise, ce qui rend une relance du workflow inoffensive.
-2. S'il y a un changement livrable, il crée un tag annoté `vX.Y.Z` (auteur `github-actions[bot]`) et le pousse.
-3. Le job `image` (`needs: version`) construit et publie l'image dans **le même run**, avec les tags `sha-…` et `X.Y.Z` (`type=semver` alimenté par la sortie du job `version`). `APP_VERSION` reçoit `X.Y.Z`.
-
-Le tag n'est pas laissé au déclencheur `tags: v*.*.*` : un tag poussé avec `GITHUB_TOKEN` ne déclenche volontairement aucun autre workflow (protection contre les boucles). Ce déclencheur est conservé pour un tag poussé à la main.
-
-**Séparation des privilèges.** Seul le job `version` a `contents: write` (pour pousser le tag). Le job `image` garde `contents: read` et `packages: write`, conformément à la consigne. Une concurrence sérialisée (`group: cd-release`, sans annulation) empêche deux fusions rapprochées de calculer le même tag. Le ruleset `tags-release` autorise la création de tags mais interdit toujours leur suppression et leur déplacement.
-
-**Tests.** `.github/scripts/test-next-version.sh` rejoue 10 cas sur un dépôt Git jetable : HEAD tagué, `docs`/`ci`/`chore` seulement, `fix`, `fix` + `perf`, `feat` + `fix`, `BREAKING CHANGE` dans le corps, `fix` puis `feat!` après un `v2.0.0`, sujet de merge ignoré. Il est exécuté par la CI (job `Lint (ruff)`), donc un changement du script qui casserait une règle bloque la fusion. Commande locale : `bash .github/scripts/test-next-version.sh`.
-
-**Résultat réel.** À la fusion de la PR #18, le seul `feat:` depuis `v1.0.0` était l'ajout du compose : le workflow a créé lui-même `v1.1.0` sur `9746f84` et publié l'image `1.1.0` (digest `sha256:930b1dea41375b73312697cc1ddb12e2014dd00b3770d329a64337e7cc8e709e`, identique à `sha-9746f84`). `docker run` de cette image répond `{"status":"ok","version":"1.1.0"}` avec `uid=10001`.
-
-**Tag `latest` non voulu.** Par défaut (`flavor: latest=auto`), `metadata-action` ajoute le tag `latest` dès qu'un tag semver est produit : les runs de `v1.0.0` et `v1.1.0` l'ont publié (`latest` pointait sur le digest de `1.1.0`). Or un `latest` est mobile et contredit l'épinglage par version et digest. Correctif : `flavor: latest=false` dans `cd.yml`. Il empêche les prochains `latest` ; celui déjà publié doit être supprimé à la main (Packages › vincitasks › version `latest`), le jeton `gh` n'ayant pas le droit de supprimer un package.
-
-**Image `1.1.0` disparue du registre.** Après le correctif `latest=false`, le registre ne contenait plus `1.1.0`, `sha-9746f84` ni `latest` : ces trois tags partageaient le même digest, donc la même version de package, et la suppression de `latest` dans l'interface GHCR (hypothèse, non confirmée) les a emportés ensemble. Le tag git `v1.1.0` existe toujours (le ruleset l'interdit de le supprimer) mais n'a plus d'image. La version suivante, `v1.1.1`, a été publiée par le workflow à la suite d'un vrai correctif (`fix:` : la concurrence de la CI n'annule plus les runs sur `main`). Les digests `930b1dea…` des journaux de l'annexe correspondent à l'image `1.1.0` supprimée depuis.
-
-**Limites.**
-- Le type de commit fait foi : un `fix:` mal nommé `chore:` ne produit pas de version. En fusion par *squash*, c'est le titre de la PR qui compte, il doit donc respecter les Conventional Commits.
-- Les types ne sont reconnus qu'en minuscules, et `revert:` ne crée pas de version.
-- Le tag est annoté mais non signé, car il est créé par le bot.
-- `compose.yaml` reste épinglé manuellement (tag et digest) : une nouvelle version ne le met pas à jour.
-- Le tag `v1.1.0`, une fois créé, est irréversible (ruleset `tags-release`).
+**Vérification.** Au premier run après la migration (run `46683333034`, fusion `5f8839a`), l'action a analysé les commits et conclu `No user facing commits found since bf6767df… - skipping` : aucun `feat`/`fix` depuis `v1.1.1`, donc aucune PR de release. Le run est vert, la configuration est lue, et le manifeste correspond au dernier tag.
 
 ### TP 2B : environnements et déploiement continu
 
@@ -243,6 +226,8 @@ Le digest est utilisé à la place du tag parce qu'un tag est une étiquette mob
 | Déploiement recette | 13:38:18 | 13:38:31 | 13 s |
 | Déploiement production | 13:38:33 (attente) | 13:40:35 | 1 min 47 s d'attente, 14 s d'exécution |
 
+Ce run est antérieur à la migration release-please : le job `Version (tag semver)` n'existe plus dans `cd.yml`.
+
 Le job production est resté en `waiting` de 13:38:33 à 13:40:20, puis a été approuvé manuellement dans l'interface (seul relecteur). Les deux tests de fumée sont verts. Image déployée : `ghcr.io/adam-benyekkou/vincitasks@sha256:0169d2373fb1c7ab2160b46a31b45cc69484b68a826c0faef573a79d65f0e7a7`, version `sha-89495f0`, commit `89495f080235c4202b93455641651adb66e6252d`, auteur `adam-benyekkou` — les quatre champs du résumé de production.
 
 Le même chemin a été rejoué aux fusions des PR #24 et #25 (documentation). La capture `etape7-attente-approbation.png` provient du run #15 (PR #25) : le job production est resté en `waiting` de 14:03:53 à 14:04:09, avec l'écran « adam-benyekkou requested your review to deploy to production », puis a été approuvé et a terminé en 14 s.
@@ -256,19 +241,19 @@ Captures : `docs/captures/etape7-pipeline-valide.png` (les quatre jobs verts du 
 
 ### Docker Compose durci
 
-`compose.yaml` : image épinglée par version **et** digest (`:1.0.0@sha256:37fbe29f…`, jamais `latest`), `user: "10001:10001"`, `read_only: true` avec `tmpfs: /tmp` (la base SQLite y est écrite), `cap_drop: [ALL]`, `no-new-privileges`, healthcheck Python. Vérifié avec `docker compose up -d` : `healthy`, `/health` → version `1.0.0`, `id` → `uid=10001`, `docker inspect` → `readonly=true capdrop=[ALL]`, et `touch /app/x` → `Read-only file system`.
+`docker-compose.yml` : image épinglée par version **et** digest (`:1.0.0@sha256:37fbe29f…`, jamais `latest`), `user: "10001:10001"`, `read_only: true` avec `tmpfs: /tmp` (la base SQLite y est écrite), `cap_drop: [ALL]`, `no-new-privileges`, healthcheck Python. Vérifié avec `docker compose up -d` : `healthy`, `/health` → version `1.0.0`, `id` → `uid=10001`, `docker inspect` → `readonly=true capdrop=[ALL]`, et `touch /app/x` → `Read-only file system`.
 
 Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y ajoute une attestation de provenance), pas celui du manifeste `linux/amd64`. Le package était lisible sans authentification : je n'ai donc pas eu à changer sa visibilité ; le jeton `gh` n'ayant pas le scope `read:packages`, je n'ai pas consulté la page Packages et j'ai vérifié via le registre.
 
 ### TP 2C : release versionnée et retour arrière
 
-**Release automatique.** Dans `cd.yml`, le job `release` suit `[image, deploy-production]` et ne s'exécute que sur un tag (`if: startsWith(github.ref, 'refs/tags/v')`). Il a `contents: write` et lance `gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag` avec `GH_TOKEN`. Un `actions/checkout` précède l'appel : sans dépôt local, `gh` ne sait pas quel dépôt interroger.
+**Release automatique.** L'étape 8 avait d'abord un job `release` dans `cd.yml` (`gh release create … --generate-notes --verify-tag`). Ce job a été retiré lors du bonus release-please : c'est désormais release-please qui calcule la version, crée le tag et la GitHub Release à la fusion de sa PR (voir « Versionnement par release-please »). L'ancienne release `v1.1.0` reste l'exemple de l'étape 8.
 
 **Pourquoi v1.1.0 est une version mineure.** Le seul changement livrable entre `v1.0.0` et `v1.1.0` est `feat: ajouter un compose durci` (PR #14) : un ajout rétrocompatible, sans rupture de contrat, donc une mineure. Le champ priorité (PR #2) est bien présent dans le code de `v1.1.0` ; il a été fusionné avant `v1.0.0`, donc il n'apparaît pas dans les notes générées entre `v1.0.0` et `v1.1.0`. Aucun `feat!` ni `BREAKING CHANGE` ne justifie une majeure.
 
 **Release publiée.** `v1.1.0` : <https://github.com/adam-benyekkou/VinciTasks/releases/tag/v1.1.0>, publiée le 2026-12-01T14:59:26Z, notes générées depuis `v1.0.0` (6 PR, comparaison `v1.0.0...v1.1.0`). Capture : `docs/captures/etape8-release-v1.1.0.png`.
 
-**Limite du tag automatique.** Le job `version` pousse le tag avec `GITHUB_TOKEN` ; GitHub ne déclenche pas un nouveau workflow pour un événement créé par ce jeton. Le job `release` ne tourne donc pas dans le même run. Il fonctionne pour un tag poussé manuellement (déclencheur `tags: v*.*.*`). Le tag `v1.1.0` étant antérieur au job et le ruleset interdisant de le recréer, la release a été créée à la main avec la même commande `gh release create v1.1.0 --generate-notes --verify-tag`.
+**Limite historique du tag automatique.** Le job `version` poussait le tag avec `GITHUB_TOKEN` ; GitHub ne déclenche pas de nouveau workflow pour un événement créé par ce jeton. C'est l'une des raisons de la migration vers release-please. Celle-ci calcule et crée le tag, mais sa PR de release a besoin de `RELEASE_PLEASE_TOKEN` pour déclencher la CI (voir plus haut). Le tag `v1.1.0` étant antérieur au job `release` et le ruleset interdisant de le recréer, cette release a été créée à la main avec `gh release create v1.1.0 --generate-notes --verify-tag`.
 
 **Workflow de retour arrière.** `.github/workflows/rollback.yml` : `workflow_dispatch` avec l'entrée `version` obligatoire, job dans l'environnement `production` (donc approbation), permissions `contents: read` et `packages: read`. Il se connecte à GHCR, vérifie l'existence de l'image avec `docker manifest inspect` (échec explicite « Image introuvable »), déploie `ghcr.io/adam-benyekkou/vincitasks:<version>` avec `scripts/deploy.sh production`, puis lance `scripts/smoke-test.sh <version>`. L'image est tirée par tag, pas par digest, car l'opérateur choisit une version ; le test de fumée vérifie que la version restaurée répond bien.
 
@@ -292,7 +277,7 @@ Temps de restauration mesuré : **57 secondes** entre la décision et le test de
 2. Garder les images chaudes : runner auto-hébergé avec les deux dernières versions pré-tirées, ou cache de registre. Gain : les ~16 s de tirage ; un `docker pull` direct, à la place de `docker manifest inspect`, supprime aussi les ~11 s de vérification séparée.
 
 **Limites.**
-- Le job `release` ne se déclenche pas pour les tags créés par `GITHUB_TOKEN` ; c'est une limite du déclenchement GitHub, pas du job.
+- La PR de release a besoin de `RELEASE_PLEASE_TOKEN` pour déclencher la CI ; sans ce PAT, les checks ne partent pas et la PR reste bloquée.
 - La release `v1.1.0` a été créée manuellement pour cette raison ; l'auteur est `adam-benyekkou`, pas `github-actions[bot]`.
 - L'image `1.1.0` est absente de GHCR (voir plus haut) ; le rollback a été exercé vers `1.0.0`, qui existe.
 - Le rollback déploie par tag : si le tag était repointé, il ne désignerait plus la même image. Les tags `v*` sont protégés par le ruleset, ce qui couvre ce risque.
@@ -308,7 +293,7 @@ Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `cho
 | TP | Branches |
 |---|---|
 | TP 1 (Jour 1, dont les bonus) | `chore/tp1-regles-contribution`, `feat/tp1-priorite-taches`, `docs/tp1-rapport-jour1`, `ci/tp1-premier-pipeline`, `ci/tp1-industrialiser`, `docs/tp1-rapport-1c`, `chore/tp1-commits-signes-precommit`, `docs/tp1-rapport-bonus` |
-| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente`, `docs/tp2-capture-review`, `ci/tp2-release-rollback`, `docs/tp2-rapport-2c` |
+| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente`, `docs/tp2-capture-review`, `ci/tp2-release-rollback`, `docs/tp2-rapport-2c`, `ci/tp2-release-please`, `chore/tp2-bonus-compose` |
 
 ## Annexe : journaux de preuve
 
@@ -480,6 +465,8 @@ touch: cannot touch '/app/x': Read-only file system
 ```
 
 ### D. Jour 2 : versionnement automatique et protection des tags
+
+**Historique.** Les sorties de calcul de version datent de l'ancien script `next-version.sh`, supprimé lors de la migration release-please. Les preuves sur les tags protégés restent valables.
 
 #### Test du calcul de version (10 cas, dépôt jetable)
 
@@ -728,4 +715,40 @@ $ gh api repos/adam-benyekkou/VinciTasks/actions/runs/46673789169/jobs --jq '.jo
 Vérifier la présence de l'image	2026-12-01T15:00:08Z	2026-12-01T15:00:19Z
 Déployer la version demandée	2026-12-01T15:00:19Z	2026-12-01T15:00:35Z
 Test de fumée	2026-12-01T15:00:35Z	2026-12-01T15:00:37Z
+```
+
+### H. Jour 2 : bonus release-please et Docker Compose
+
+#### Release Please après la migration
+
+```text
+$ gh run view 46683333034 --json status,conclusion --jq '"\(.status) \(.conclusion)"'
+completed success
+```
+
+Extrait du log de l'action :
+
+```text
+✔ No user facing commits found since bf6767df00b18407f2c5caac38864af61cbfce82 - skipping
+```
+
+Aucun `feat`/`fix` depuis `v1.1.1` : release-please n'ouvre pas de PR de release. La configuration et le manifeste sont lus, le run est vert.
+
+#### Docker Compose en une commande
+
+```text
+$ docker compose -f docker-compose.yml up -d
+ Network vincitasks_default Created
+ Container vincitasks Created
+ Container vincitasks Started
+$ docker inspect -f '{{.State.Health.Status}}' vincitasks
+healthy
+$ curl -fsS http://localhost:8000/health
+{"status":"ok","version":"1.0.0"}
+$ docker exec vincitasks id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+$ docker compose -f docker-compose.yml down
+ Container vincitasks Removed
+ Network vincitasks_default Removed
+[exit 0]
 ```
