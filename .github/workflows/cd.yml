@@ -3,41 +3,13 @@ on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
-# Un seul run à la fois : deux fusions rapprochées ne doivent pas calculer le même tag.
+# Un seul run CD à la fois : deux fusions rapprochées ne doivent pas se chevaucher.
 concurrency:
-  group: cd-release
+  group: cd
   cancel-in-progress: false
 jobs:
-  version:
-    name: Version (tag semver)
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write # nécessaire uniquement pour pousser le tag
-    outputs:
-      tag: ${{ steps.next.outputs.tag }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0 # historique et tags complets pour calculer la version
-      - id: next
-        run: |
-          tag=$(bash .github/scripts/next-version.sh)
-          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-          if [ -z "$tag" ]; then
-            echo "Aucun changement livrable (feat, fix, perf) : pas de nouveau tag."
-          elif git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
-            echo "Le tag ${tag} existe déjà sur ce commit."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "${tag}" -m "Release ${tag}"
-            git push origin "refs/tags/${tag}"
-            echo "Tag ${tag} créé."
-          fi
-
   image:
     name: Image (ghcr.io)
-    needs: version
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.meta.outputs.version }}
@@ -64,7 +36,7 @@ jobs:
             latest=false
           tags: |
             type=sha
-            type=semver,pattern={{version}},value=${{ needs.version.outputs.tag }},enable=${{ needs.version.outputs.tag != '' }}
+            type=semver,pattern={{version}},value=${{ github.ref_name }},enable=${{ startsWith(github.ref, 'refs/tags/v') }}
       - id: build
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
@@ -138,16 +110,3 @@ jobs:
             echo "| Commit | \`${COMMIT}\` |"
             echo "| Auteur | @${AUTHOR} |"
           } >> "$GITHUB_STEP_SUMMARY"
-
-  release:
-    name: Release GitHub
-    needs: [image, deploy-production]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
