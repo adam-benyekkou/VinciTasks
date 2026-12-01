@@ -204,6 +204,8 @@ Le tag n'est pas laissé au déclencheur `tags: v*.*.*` : un tag poussé avec `G
 
 **Tag `latest` non voulu.** Par défaut (`flavor: latest=auto`), `metadata-action` ajoute le tag `latest` dès qu'un tag semver est produit : les runs de `v1.0.0` et `v1.1.0` l'ont publié (`latest` pointait sur le digest de `1.1.0`). Or un `latest` est mobile et contredit l'épinglage par version et digest. Correctif : `flavor: latest=false` dans `cd.yml`. Il empêche les prochains `latest` ; celui déjà publié doit être supprimé à la main (Packages › vincitasks › version `latest`), le jeton `gh` n'ayant pas le droit de supprimer un package.
 
+**Image `1.1.0` disparue du registre.** Après le correctif `latest=false`, le registre ne contenait plus `1.1.0`, `sha-9746f84` ni `latest` : ces trois tags partageaient le même digest, donc la même version de package, et la suppression de `latest` dans l'interface GHCR (hypothèse, non confirmée) les a emportés ensemble. Le tag git `v1.1.0` existe toujours (le ruleset l'interdit de le supprimer) mais n'a plus d'image. La version suivante, `v1.1.1`, a été publiée par le workflow à la suite d'un vrai correctif (`fix:` : la concurrence de la CI n'annule plus les runs sur `main`). Les digests `930b1dea…` des journaux de l'annexe correspondent à l'image `1.1.0` supprimée depuis.
+
 **Limites.**
 - Le type de commit fait foi : un `fix:` mal nommé `chore:` ne produit pas de version. En fusion par *squash*, c'est le titre de la PR qui compte, il doit donc respecter les Conventional Commits.
 - Les types ne sont reconnus qu'en minuscules, et `revert:` ne crée pas de version.
