@@ -162,6 +162,10 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 
 **Tag et digest.** Un tag (`1.0.0`, `sha-175dad9`) est une étiquette mobile : son auteur peut la repointer vers une autre image, donc son contenu n'est pas garanti. Le digest `sha256:` est l'empreinte du contenu même de l'image : il est immuable, et deux digests identiques désignent exactement la même image.
 
+### Docker Compose durci
+
+`compose.yaml` : image épinglée par version **et** digest (`:1.0.0@sha256:37fbe29f…`, jamais `latest`), `user: "10001:10001"`, `read_only: true` avec `tmpfs: /tmp` (la base SQLite y est écrite), `cap_drop: [ALL]`, `no-new-privileges`, healthcheck Python. Vérifié avec `docker compose up -d` : `healthy`, `/health` → version `1.0.0`, `id` → `uid=10001`, `docker inspect` → `readonly=true capdrop=[ALL]`, et `touch /app/x` → `Read-only file system`.
+
 Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y ajoute une attestation de provenance), pas celui du manifeste `linux/amd64`. Le package était lisible sans authentification : je n'ai donc pas eu à changer sa visibilité ; le jeton `gh` n'ayant pas le scope `read:packages`, je n'ai pas consulté la page Packages et j'ai vérifié via le registre.
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
