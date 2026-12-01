@@ -150,6 +150,20 @@ L'image slim est environ 8 fois plus petite : moins à transférer, moins de paq
 
 Limite : le conteneur n'a pas été scanné pour les vulnérabilités (hors périmètre du TP 2A).
 
+### TP 2A : publication de l'image et première version
+
+`.github/workflows/cd.yml` (PR #12) : déclenché sur push `main` et tags `v*.*.*`, job `image` avec les seules permissions `contents: read` et `packages: write`. Étapes : Buildx, login `ghcr.io` avec `GITHUB_TOKEN`, tags via `metadata-action` (`type=sha`, `type=semver,pattern={{version}}`), build et push avec `APP_VERSION=${{ steps.meta.outputs.version }}`, cache `type=gha,mode=max`. Le nom de l'image est écrit en minuscules (`ghcr.io/adam-benyekkou/vincitasks`) car ghcr.io refuse les majuscules.
+
+Premier run sur `main` (merge de la PR #12) : vert. Tag `v1.0.0` (annoté) poussé sur le même commit `175dad9` : run `CD` vert, tags publiés `1.0.0` et `sha-175dad9`.
+
+Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le même digest, et `docker run ghcr.io/adam-benyekkou/vincitasks:1.0.0` répond `{"status":"ok","version":"1.0.0"}` avec `uid=10001`.
+
+**Digest de l'image 1.0.0 :** `sha256:37fbe29f7e4be253570fb97f16c93516d1043511712ef667f8247ff1033a5013`
+
+**Tag et digest.** Un tag (`1.0.0`, `sha-175dad9`) est une étiquette mobile : son auteur peut la repointer vers une autre image, donc son contenu n'est pas garanti. Le digest `sha256:` est l'empreinte du contenu même de l'image : il est immuable, et deux digests identiques désignent exactement la même image.
+
+Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y ajoute une attestation de provenance), pas celui du manifeste `linux/amd64`. Le package était lisible sans authentification : je n'ai donc pas eu à changer sa visibilité ; le jeton `gh` n'ayant pas le scope `read:packages`, je n'ai pas consulté la page Packages et j'ai vérifié via le registre.
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
