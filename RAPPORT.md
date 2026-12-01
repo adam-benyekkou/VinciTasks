@@ -202,6 +202,8 @@ Le tag n'est pas laissé au déclencheur `tags: v*.*.*` : un tag poussé avec `G
 
 **Résultat réel.** À la fusion de la PR #18, le seul `feat:` depuis `v1.0.0` était l'ajout du compose : le workflow a créé lui-même `v1.1.0` sur `9746f84` et publié l'image `1.1.0` (digest `sha256:930b1dea41375b73312697cc1ddb12e2014dd00b3770d329a64337e7cc8e709e`, identique à `sha-9746f84`). `docker run` de cette image répond `{"status":"ok","version":"1.1.0"}` avec `uid=10001`.
 
+**Tag `latest` non voulu.** Par défaut (`flavor: latest=auto`), `metadata-action` ajoute le tag `latest` dès qu'un tag semver est produit : les runs de `v1.0.0` et `v1.1.0` l'ont publié (`latest` pointait sur le digest de `1.1.0`). Or un `latest` est mobile et contredit l'épinglage par version et digest. Correctif : `flavor: latest=false` dans `cd.yml`. Il empêche les prochains `latest` ; celui déjà publié doit être supprimé à la main (Packages › vincitasks › version `latest`), le jeton `gh` n'ayant pas le droit de supprimer un package.
+
 **Limites.**
 - Le type de commit fait foi : un `fix:` mal nommé `chore:` ne produit pas de version. En fusion par *squash*, c'est le titre de la PR qui compte, il doit donc respecter les Conventional Commits.
 - Les types ne sont reconnus qu'en minuscules, et `revert:` ne crée pas de version.
