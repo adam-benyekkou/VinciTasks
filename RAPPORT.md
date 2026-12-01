@@ -169,6 +169,8 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 
 - **Runners à version fixe** : `runs-on: ubuntu-24.04` dans `ci.yml` et `cd.yml` au lieu de `ubuntu-latest`. Risque couvert : `latest` est un label mobile que GitHub repointe vers une nouvelle version d'Ubuntu sans changement dans le dépôt (il désignait déjà Ubuntu 26.04), ce qui peut casser un build qui passait. Contrepartie : la montée de version devient un changement explicite.
 
+- **Versionnement automatique** (`cd.yml`, `.github/scripts/next-version.sh`) : un job `version` lit les Conventional Commits depuis le dernier tag `vX.Y.Z` : `feat` → version mineure, `fix` ou `perf` → patch, `type!:` ou `BREAKING CHANGE` → majeure, `docs`/`ci`/`chore` → aucun tag. Il pousse le tag `vX.Y.Z` lui-même, puis le job `image` publie l'image `X.Y.Z` dans la même exécution (un tag poussé avec `GITHUB_TOKEN` ne déclenche pas d'autre workflow). Séparation des privilèges : seul le job `version` a `contents: write` ; le job `image` garde `contents: read` + `packages: write`. Le calcul est testé (10 cas sur un dépôt jetable, `test-next-version.sh`, exécuté par la CI). Le ruleset `tags-release` autorise la création de tags et interdit toujours leur suppression ou leur déplacement.
+
 Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest.
 
 ### Docker Compose durci
