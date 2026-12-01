@@ -169,9 +169,45 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 
 - **Runners à version fixe** : `runs-on: ubuntu-24.04` dans `ci.yml` et `cd.yml` au lieu de `ubuntu-latest`. Risque couvert : `latest` est un label mobile que GitHub repointe vers une nouvelle version d'Ubuntu sans changement dans le dépôt (il désignait déjà Ubuntu 26.04), ce qui peut casser un build qui passait. Contrepartie : la montée de version devient un changement explicite.
 
-- **Versionnement automatique** (`cd.yml`, `.github/scripts/next-version.sh`) : un job `version` lit les Conventional Commits depuis le dernier tag `vX.Y.Z` : `feat` → version mineure, `fix` ou `perf` → patch, `type!:` ou `BREAKING CHANGE` → majeure, `docs`/`ci`/`chore` → aucun tag. Il pousse le tag `vX.Y.Z` lui-même, puis le job `image` publie l'image `X.Y.Z` dans la même exécution (un tag poussé avec `GITHUB_TOKEN` ne déclenche pas d'autre workflow). Séparation des privilèges : seul le job `version` a `contents: write` ; le job `image` garde `contents: read` + `packages: write`. Le calcul est testé (10 cas sur un dépôt jetable, `test-next-version.sh`, exécuté par la CI). Le ruleset `tags-release` autorise la création de tags et interdit toujours leur suppression ou leur déplacement.
+- **Versionnement automatique** : le tag de version est créé par le pipeline lui-même (voir la section suivante).
 
 Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest.
+
+### Versionnement automatique par Conventional Commits
+
+**Problème.** Le TP demande de pousser `v1.0.0` à la main. Ce geste est oubliable, et surtout le numéro dépend de la décision d'une personne. Or notre dépôt suit déjà les Conventional Commits : le type de chaque commit dit s'il apporte une fonction, une correction ou une rupture. Le numéro de version peut donc se déduire de l'historique.
+
+**Règles** (`.github/scripts/next-version.sh`, lu depuis le dernier tag `vX.Y.Z`) :
+
+| Commits depuis le dernier tag | Résultat | Exemple |
+|---|---|---|
+| `type!:` ou `BREAKING CHANGE` dans le corps | version majeure | `1.4.2` → `2.0.0` |
+| au moins un `feat:` | version mineure | `1.0.0` → `1.1.0` |
+| au moins un `fix:` ou `perf:` | patch | `1.1.0` → `1.1.1` |
+| uniquement `docs`, `ci`, `chore`, `test`, `refactor` | aucun tag | l'image `sha-…` est publiée quand même |
+
+La règle la plus forte l'emporte (un `feat` et un `fix` donnent une version mineure). Les sujets de merge (`Merge pull request …`) sont ignorés : seuls comptent les commits de la PR. Un `feat(api):` avec portée est reconnu.
+
+**Déroulé dans `cd.yml`**, à chaque push sur `main` :
+
+1. Le job `version` récupère l'historique complet (`fetch-depth: 0`) et exécute le script. Si HEAD porte déjà un tag `vX.Y.Z`, le script le réutilise, ce qui rend une relance du workflow inoffensive.
+2. S'il y a un changement livrable, il crée un tag annoté `vX.Y.Z` (auteur `github-actions[bot]`) et le pousse.
+3. Le job `image` (`needs: version`) construit et publie l'image dans **le même run**, avec les tags `sha-…` et `X.Y.Z` (`type=semver` alimenté par la sortie du job `version`). `APP_VERSION` reçoit `X.Y.Z`.
+
+Le tag n'est pas laissé au déclencheur `tags: v*.*.*` : un tag poussé avec `GITHUB_TOKEN` ne déclenche volontairement aucun autre workflow (protection contre les boucles). Ce déclencheur est conservé pour un tag poussé à la main.
+
+**Séparation des privilèges.** Seul le job `version` a `contents: write` (pour pousser le tag). Le job `image` garde `contents: read` et `packages: write`, conformément à la consigne. Une concurrence sérialisée (`group: cd-release`, sans annulation) empêche deux fusions rapprochées de calculer le même tag. Le ruleset `tags-release` autorise la création de tags mais interdit toujours leur suppression et leur déplacement.
+
+**Tests.** `.github/scripts/test-next-version.sh` rejoue 10 cas sur un dépôt Git jetable : HEAD tagué, `docs`/`ci`/`chore` seulement, `fix`, `fix` + `perf`, `feat` + `fix`, `BREAKING CHANGE` dans le corps, `fix` puis `feat!` après un `v2.0.0`, sujet de merge ignoré. Il est exécuté par la CI (job `Lint (ruff)`), donc un changement du script qui casserait une règle bloque la fusion. Commande locale : `bash .github/scripts/test-next-version.sh`.
+
+**Résultat réel.** À la fusion de la PR #18, le seul `feat:` depuis `v1.0.0` était l'ajout du compose : le workflow a créé lui-même `v1.1.0` sur `9746f84` et publié l'image `1.1.0` (digest `sha256:930b1dea41375b73312697cc1ddb12e2014dd00b3770d329a64337e7cc8e709e`, identique à `sha-9746f84`). `docker run` de cette image répond `{"status":"ok","version":"1.1.0"}` avec `uid=10001`.
+
+**Limites.**
+- Le type de commit fait foi : un `fix:` mal nommé `chore:` ne produit pas de version. En fusion par *squash*, c'est le titre de la PR qui compte, il doit donc respecter les Conventional Commits.
+- Les types ne sont reconnus qu'en minuscules, et `revert:` ne crée pas de version.
+- Le tag est annoté mais non signé, car il est créé par le bot.
+- `compose.yaml` reste épinglé manuellement (tag et digest) : une nouvelle version ne le met pas à jour.
+- Le tag `v1.1.0`, une fois créé, est irréversible (ruleset `tags-release`).
 
 ### Docker Compose durci
 
