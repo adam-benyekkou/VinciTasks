@@ -271,7 +271,7 @@ Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `cho
 | TP | Branches |
 |---|---|
 | TP 1 (Jour 1, dont les bonus) | `chore/tp1-regles-contribution`, `feat/tp1-priorite-taches`, `docs/tp1-rapport-jour1`, `ci/tp1-premier-pipeline`, `ci/tp1-industrialiser`, `docs/tp1-rapport-1c`, `chore/tp1-commits-signes-precommit`, `docs/tp1-rapport-bonus` |
-| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement` |
+| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente` |
 
 ## Annexe : journaux de preuve
 
@@ -548,7 +548,7 @@ f9706c4 ci/tp2-runner-version-fixe
 53f1c0a docs/tp1-rapport-1c
 d4b5c47 docs/tp1-rapport-bonus
 0293484 docs/tp1-rapport-jour1
-f9631ec docs/tp2-rapport-deploiement
+d75125a docs/tp2-capture-attente
 8970c40 docs/tp2-rapport-publication
 4e9281b docs/tp2-versionnement-auto
 4c17ba4 feat/tp1-priorite-taches
@@ -556,7 +556,7 @@ f9631ec docs/tp2-rapport-deploiement
 0cf5736 feat/tp2-conteneurisation
 7768c55 fix/tp2-concurrency-pr-seulement
 1653b61 fix/tp2-dockerfile-sans-syntax
-89495f0 main
+be0dce3 main
 [exit 0]
 ```
 
@@ -588,6 +588,7 @@ $ gh pr list --state all --limit 30 --json number,state,title --jq '.[]|[.number
 22	MERGED	fix: n'annuler que les runs de PR dans la concurrence de la CI
 23	MERGED	ci: deployer en recette puis en production apres approbation
 24	MERGED	docs: documenter les environnements et le deploiement continu
+25	OPEN	docs: ajouter la capture de l'attente d'approbation
 [exit 0]
 ```
 
