@@ -541,17 +541,20 @@ d0c103c chore/tp1-commits-signes-precommit
 0bd13e1 ci/tp2-actions-sha
 53bbebe ci/tp2-publication-image
 f9706c4 ci/tp2-runner-version-fixe
+8a7c599 ci/tp2-sans-latest
 2f34707 ci/tp2-versionnement-auto
 53f1c0a docs/tp1-rapport-1c
 d4b5c47 docs/tp1-rapport-bonus
 0293484 docs/tp1-rapport-jour1
+f9631ec docs/tp2-rapport-deploiement
 8970c40 docs/tp2-rapport-publication
 4e9281b docs/tp2-versionnement-auto
 4c17ba4 feat/tp1-priorite-taches
 86275fd feat/tp2-compose
 0cf5736 feat/tp2-conteneurisation
+7768c55 fix/tp2-concurrency-pr-seulement
 1653b61 fix/tp2-dockerfile-sans-syntax
-543aeff main
+89495f0 main
 [exit 0]
 ```
 
@@ -578,5 +581,58 @@ $ gh pr list --state all --limit 30 --json number,state,title --jq '.[]|[.number
 17	MERGED	ci: fixer la version des runners sur ubuntu-24.04
 18	MERGED	ci: creer automatiquement le tag semver depuis les Conventional Commits
 19	MERGED	docs: documenter le versionnement automatique dans le README et le rapport
+20	MERGED	docs: ajouter les journaux de preuve et la convention de branches au rapport
+21	MERGED	ci: ne plus publier le tag latest
+22	MERGED	fix: n'annuler que les runs de PR dans la concurrence de la CI
+23	MERGED	ci: deployer en recette puis en production apres approbation
+24	OPEN	docs: documenter les environnements et le deploiement continu
 [exit 0]
+```
+
+### F. Jour 2 : environnements et déploiement continu
+
+#### Environnements et branches autorisées
+
+```text
+$ for e in recette production; do gh api repos/adam-benyekkou/VinciTasks/environments/$e --jq '[.name, ([.protection_rules[].type]|join(",")), ([.protection_rules[].reviewers[]?.reviewer.login]|join(","))]|@tsv'; done
+recette	branch_policy	
+production	required_reviewers,branch_policy	adam-benyekkou
+```
+
+```text
+$ for e in recette production; do echo "$e: $(gh api repos/adam-benyekkou/VinciTasks/environments/$e/deployment-branch-policies --jq '[.branch_policies[]|.type+":"+.name]|join(", ")')"; done
+recette: branch:main, tag:v*
+production: branch:main, tag:v*
+```
+
+#### Attente puis approbation de la production (statuts du déploiement 8197181680)
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/deployments/8197181680/statuses --jq '.[]|[.state,.created_at]|@tsv' | tac
+waiting	2026-12-01T13:38:33Z
+waiting	2026-12-01T13:38:33Z
+queued	2026-12-01T13:40:20Z
+queued	2026-12-01T13:40:20Z
+in_progress	2026-12-01T13:40:22Z
+success	2026-12-01T13:40:36Z
+```
+
+#### Jobs du run CD
+
+```text
+$ gh run view 46658304863 --json jobs --jq '.jobs[]|[.name,.startedAt,.completedAt,.conclusion]|@tsv'
+Version (tag semver)	2026-12-01T13:37:33Z	2026-12-01T13:37:42Z	success
+Image (ghcr.io)	2026-12-01T13:37:44Z	2026-12-01T13:38:12Z	success
+Déploiement recette	2026-12-01T13:38:18Z	2026-12-01T13:38:31Z	success
+Déploiement production	2026-12-01T13:40:21Z	2026-12-01T13:40:35Z	success
+```
+
+#### Valeurs déployées (environnement du job production)
+
+```text
+$ gh run view 46658304863 --job 142681292400 --log | grep -E '   (VERSION|DIGEST|COMMIT|AUTHOR):' | head -4
+  VERSION: sha-89495f0
+  DIGEST: sha256:0169d2373fb1c7ab2160b46a31b45cc69484b68a826c0faef573a79d65f0e7a7
+  COMMIT: 89495f080235c4202b93455641651adb66e6252d
+  AUTHOR: adam-benyekkou
 ```
