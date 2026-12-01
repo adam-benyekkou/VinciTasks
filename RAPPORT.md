@@ -123,6 +123,33 @@ mais n'a pas été exercée par un test dédié.
 
 ## Jour 2 – Build, versionnement et déploiement continu
 
+### TP 2A : image Docker (branche `feat/conteneurisation`)
+
+`Dockerfile` multi-stage : l'étape `build` installe les dépendances dans `/install` (`pip install --prefix=/install`), l'image finale (`python:3.12-slim`) ne copie que `/install`, `app/` et `wsgi.py`. Elle tourne sous l'utilisateur UID 10001, lance `gunicorn -b 0.0.0.0:8000 wsgi:app`, reçoit `APP_VERSION` via `ARG` → `ENV`, écrit sa base dans `/tmp/vincitasks.db` et déclare un `HEALTHCHECK` sur `/health` (via `python urllib`, car `curl` n'existe pas dans l'image slim). `.dockerignore` exclut `.git`, `.venv`, `tests`, `*.db` et les fichiers inutiles au runtime.
+
+Vérifications réelles :
+
+| Commande | Résultat |
+|---|---|
+| `docker build --build-arg APP_VERSION=0.0.1-local -t vincitasks:local .` | exit 0 |
+| `curl http://localhost:8000/health` | `{"status":"ok","version":"0.0.1-local"}` (HTTP 200) |
+| `docker exec vt id` | `uid=10001(appuser) gid=10001(appuser)` |
+| `docker inspect vt` (après 32 s) | `healthy` |
+| `POST /tasks` avec `priority: haute` | 201, base SQLite écrite dans `/tmp` |
+
+**Taille de l'image**
+
+| Image de base | Taille (`docker images`) |
+|---|---|
+| `python:3.12-slim` (multi-stage) | **194 Mo** |
+| `python:3.12` (complète, même Dockerfile) | **1,62 Go** |
+
+L'image slim est environ 8 fois plus petite : moins à transférer, moins de paquets système donc une surface d'attaque réduite.
+
+**Cache des couches** : après modification de `wsgi.py` seul, la couche `pip install` est restée `CACHED` ; seule la copie du code est refaite. C'est l'effet de l'ordre `COPY requirements.txt` → `pip install` → `COPY` du code.
+
+Limite : le conteneur n'a pas été scanné pour les vulnérabilités (hors périmètre du TP 2A).
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
