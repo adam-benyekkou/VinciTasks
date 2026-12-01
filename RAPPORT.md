@@ -260,6 +260,43 @@ Captures : `docs/captures/etape7-pipeline-valide.png` (les quatre jobs verts du 
 
 Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y ajoute une attestation de provenance), pas celui du manifeste `linux/amd64`. Le package était lisible sans authentification : je n'ai donc pas eu à changer sa visibilité ; le jeton `gh` n'ayant pas le scope `read:packages`, je n'ai pas consulté la page Packages et j'ai vérifié via le registre.
 
+### TP 2C : release versionnée et retour arrière
+
+**Release automatique.** Dans `cd.yml`, le job `release` suit `[image, deploy-production]` et ne s'exécute que sur un tag (`if: startsWith(github.ref, 'refs/tags/v')`). Il a `contents: write` et lance `gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag` avec `GH_TOKEN`. Un `actions/checkout` précède l'appel : sans dépôt local, `gh` ne sait pas quel dépôt interroger.
+
+**Pourquoi v1.1.0 est une version mineure.** Le seul changement livrable entre `v1.0.0` et `v1.1.0` est `feat: ajouter un compose durci` (PR #14) : un ajout rétrocompatible, sans rupture de contrat, donc une mineure. Le champ priorité (PR #2) est bien présent dans le code de `v1.1.0` ; il a été fusionné avant `v1.0.0`, donc il n'apparaît pas dans les notes générées entre `v1.0.0` et `v1.1.0`. Aucun `feat!` ni `BREAKING CHANGE` ne justifie une majeure.
+
+**Release publiée.** `v1.1.0` : <https://github.com/adam-benyekkou/VinciTasks/releases/tag/v1.1.0>, publiée le 2026-12-01T14:59:26Z, notes générées depuis `v1.0.0` (6 PR, comparaison `v1.0.0...v1.1.0`). Capture : `docs/captures/etape8-release-v1.1.0.png`.
+
+**Limite du tag automatique.** Le job `version` pousse le tag avec `GITHUB_TOKEN` ; GitHub ne déclenche pas un nouveau workflow pour un événement créé par ce jeton. Le job `release` ne tourne donc pas dans le même run. Il fonctionne pour un tag poussé manuellement (déclencheur `tags: v*.*.*`). Le tag `v1.1.0` étant antérieur au job et le ruleset interdisant de le recréer, la release a été créée à la main avec la même commande `gh release create v1.1.0 --generate-notes --verify-tag`.
+
+**Workflow de retour arrière.** `.github/workflows/rollback.yml` : `workflow_dispatch` avec l'entrée `version` obligatoire, job dans l'environnement `production` (donc approbation), permissions `contents: read` et `packages: read`. Il se connecte à GHCR, vérifie l'existence de l'image avec `docker manifest inspect` (échec explicite « Image introuvable »), déploie `ghcr.io/adam-benyekkou/vincitasks:<version>` avec `scripts/deploy.sh production`, puis lance `scripts/smoke-test.sh <version>`. L'image est tirée par tag, pas par digest, car l'opérateur choisit une version ; le test de fumée vérifie que la version restaurée répond bien.
+
+**Exercice d'incident (1.1.0 défectueuse → 1.0.0).**
+
+| Étape | Heure UTC | Delta depuis la décision |
+|---|---|---|
+| Décision | 14:59:40 | — |
+| Dispatch du workflow | 14:59:42 | +2 s |
+| Déploiement en attente d'approbation | 14:59:45 | +5 s |
+| Approbation | 15:00:01 | +21 s |
+| Démarrage du job | 15:00:04 | +24 s |
+| Test de fumée lancé | 15:00:35 | +55 s |
+| Test de fumée réussi | 15:00:37 | **+57 s** |
+| Fin du job | 15:00:42 | +62 s |
+
+Temps de restauration mesuré : **57 secondes** entre la décision et le test de fumée réussi (62 s jusqu'à la fin du job). Détail : 21 s d'attente d'approbation, 11 s de vérification de l'image, 16 s de tirage/déploiement, 2 s de test de fumée, le reste en préparation du runner. Capture : `docs/captures/etape10-rollback.png` (approbation et job vert).
+
+**Deux idées pour réduire le temps.**
+1. Supprimer l'attente d'approbation pour le rollback : environnement dédié sans relecteur, ou approbation automatique de secours (break-glass) avec alerte. Gain mesuré : ~21 s.
+2. Garder les images chaudes : runner auto-hébergé avec les deux dernières versions pré-tirées, ou cache de registre. Gain : les ~16 s de tirage ; un `docker pull` direct, à la place de `docker manifest inspect`, supprime aussi les ~11 s de vérification séparée.
+
+**Limites.**
+- Le job `release` ne se déclenche pas pour les tags créés par `GITHUB_TOKEN` ; c'est une limite du déclenchement GitHub, pas du job.
+- La release `v1.1.0` a été créée manuellement pour cette raison ; l'auteur est `adam-benyekkou`, pas `github-actions[bot]`.
+- L'image `1.1.0` est absente de GHCR (voir plus haut) ; le rollback a été exercé vers `1.0.0`, qui existe.
+- Le rollback déploie par tag : si le tag était repointé, il ne désignerait plus la même image. Les tags `v*` sont protégés par le ruleset, ce qui couvre ce risque.
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
@@ -271,7 +308,7 @@ Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `cho
 | TP | Branches |
 |---|---|
 | TP 1 (Jour 1, dont les bonus) | `chore/tp1-regles-contribution`, `feat/tp1-priorite-taches`, `docs/tp1-rapport-jour1`, `ci/tp1-premier-pipeline`, `ci/tp1-industrialiser`, `docs/tp1-rapport-1c`, `chore/tp1-commits-signes-precommit`, `docs/tp1-rapport-bonus` |
-| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente`, `docs/tp2-capture-review` |
+| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente`, `docs/tp2-capture-review`, `ci/tp2-release-rollback`, `docs/tp2-rapport-2c` |
 
 ## Annexe : journaux de preuve
 
@@ -661,4 +698,34 @@ queued	2026-12-01T14:04:09Z
 queued	2026-12-01T14:04:10Z
 in_progress	2026-12-01T14:04:11Z
 success	2026-12-01T14:04:23Z
+```
+
+### G. Jour 2 : release et retour arrière
+
+#### Release v1.1.0
+
+```text
+$ gh release view v1.1.0 --json tagName,publishedAt,author,url --jq '{tagName,publishedAt,author:.author.login,url}'
+{"tagName":"v1.1.0","publishedAt":"2026-12-01T14:59:26Z","author":"adam-benyekkou","url":"https://github.com/adam-benyekkou/VinciTasks/releases/tag/v1.1.0"}
+```
+
+#### Rollback 1.0.0 : statuts du déploiement 8199301497
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/deployments/8199301497/statuses --jq '.[]|[.state,.created_at]|@tsv' | tac
+waiting	2026-12-01T14:59:45Z
+waiting	2026-12-01T14:59:45Z
+queued	2026-12-01T15:00:01Z
+queued	2026-12-01T15:00:01Z
+in_progress	2026-12-01T15:00:04Z
+success	2026-12-01T15:00:42Z
+```
+
+#### Rollback 1.0.0 : étapes du job
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/actions/runs/46673789169/jobs --jq '.jobs[0].steps[]|select(.name|test("Vérifier|Déployer|fumée"))|[.name,.started_at,.completed_at]|@tsv'
+Vérifier la présence de l'image	2026-12-01T15:00:08Z	2026-12-01T15:00:19Z
+Déployer la version demandée	2026-12-01T15:00:19Z	2026-12-01T15:00:35Z
+Test de fumée	2026-12-01T15:00:35Z	2026-12-01T15:00:37Z
 ```

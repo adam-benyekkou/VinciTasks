@@ -71,6 +71,12 @@ Chaque fusion dans `main` enchaîne : image → `recette` → `production`. Les 
 
 La production attend l'approbation dans l'onglet Actions ; elle écrit ensuite un résumé (image, version, commit, auteur). Les scripts `scripts/deploy.sh` et `scripts/smoke-test.sh` sont en LF (`.gitattributes`) et appelés par `bash`, car le bit exécutable n'est pas fiable sous Windows.
 
+## Releases et retour arrière
+
+Un tag poussé à la main déclenche `CD`, puis le job `release` crée la GitHub Release avec des notes générées (`gh release create … --generate-notes --verify-tag`). Les tags créés par le job `version` avec `GITHUB_TOKEN` ne déclenchent pas ce job : il faut pousser le tag manuellement.
+
+Pour revenir à une version : Actions › **Rollback production** › Run workflow, saisir par exemple `1.0.0`. Le job passe par l'environnement `production` (approbation), vérifie que l'image existe, la déploie et lance le test de fumée.
+
 ## Points d'entrée
 
 | Méthode | Route | Rôle |
