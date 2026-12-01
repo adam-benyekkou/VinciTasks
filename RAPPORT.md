@@ -162,6 +162,13 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 
 **Tag et digest.** Un tag (`1.0.0`, `sha-175dad9`) est une étiquette mobile : son auteur peut la repointer vers une autre image, donc son contenu n'est pas garanti. Le digest `sha256:` est l'empreinte du contenu même de l'image : il est immuable, et deux digests identiques désignent exactement la même image.
 
+### Durcissement du pipeline : actions épinglées et tags protégés
+
+- **Actions épinglées par SHA** (`ci.yml`, `cd.yml`) : les 7 actions utilisées sont référencées par leur commit complet, avec la version en commentaire (`@11d5960a… # v4`). Risque couvert : un tag comme `@v4` est mobile ; si le dépôt de l'action est compromis, un `v4` repointé exécuterait du code malveillant dans notre pipeline, avec accès à `GITHUB_TOKEN`. Un SHA est immuable. Contrepartie : les mises à jour deviennent manuelles (Dependabot pourrait les proposer).
+- **Ruleset `tags-release`** (cible `refs/tags/v*`) : règles `deletion`, `update` et `non_fast_forward`, sans acteur de contournement. Risque couvert : un tag de version qui serait supprimé ou repointé vers un autre commit, alors que l'image `1.0.0` et le digest du rapport en dépendent. La création de nouveaux tags reste libre. Preuve : `git push origin :refs/tags/v1.0.0` et `git push --force origin HEAD:refs/tags/v1.0.0` sont refusés (`push declined due to repository rule violations`, exit 1), et `v1.0.0` pointe toujours sur `175dad9`.
+
+Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest.
+
 ### Docker Compose durci
 
 `compose.yaml` : image épinglée par version **et** digest (`:1.0.0@sha256:37fbe29f…`, jamais `latest`), `user: "10001:10001"`, `read_only: true` avec `tmpfs: /tmp` (la base SQLite y est écrite), `cap_drop: [ALL]`, `no-new-privileges`, healthcheck Python. Vérifié avec `docker compose up -d` : `healthy`, `/health` → version `1.0.0`, `id` → `uid=10001`, `docker inspect` → `readonly=true capdrop=[ALL]`, et `touch /app/x` → `Read-only file system`.
