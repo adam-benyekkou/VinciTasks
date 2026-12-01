@@ -245,9 +245,9 @@ Le digest est utilisé à la place du tag parce qu'un tag est une étiquette mob
 
 Le job production est resté en `waiting` de 13:38:33 à 13:40:20, puis a été approuvé manuellement dans l'interface (seul relecteur). Les deux tests de fumée sont verts. Image déployée : `ghcr.io/adam-benyekkou/vincitasks@sha256:0169d2373fb1c7ab2160b46a31b45cc69484b68a826c0faef573a79d65f0e7a7`, version `sha-89495f0`, commit `89495f080235c4202b93455641651adb66e6252d`, auteur `adam-benyekkou` — les quatre champs du résumé de production.
 
-Le même chemin a été rejoué à la fusion de la PR #24 (documentation) : le job production est resté en `waiting` de 13:57:53 à 13:58:25, puis a été approuvé et a terminé en 14 s. La capture `etape7-attente-approbation.png` montre cet écran « production waiting for review ».
+Le même chemin a été rejoué aux fusions des PR #24 et #25 (documentation). La capture `etape7-attente-approbation.png` provient du run #15 (PR #25) : le job production est resté en `waiting` de 14:03:53 à 14:04:09, avec l'écran « adam-benyekkou requested your review to deploy to production », puis a été approuvé et a terminé en 14 s.
 
-Captures : `docs/captures/etape7-pipeline-valide.png` (les quatre jobs verts du run #13), `docs/captures/etape7-attente-approbation.png` (run #14, production en attente) et `docs/captures/etape7-approbation-production.png` (événement d'approbation). Les statuts datés sont dans l'annexe F.
+Captures : `docs/captures/etape7-pipeline-valide.png` (les quatre jobs verts du run #13), `docs/captures/etape7-attente-approbation.png` (run #15, production en attente) et `docs/captures/etape7-approbation-production.png` (événement d'approbation). Les statuts datés sont dans l'annexe F.
 
 **Limites.**
 - La cible est un conteneur Docker sur le runner GitHub, détruit avec la machine : le mécanisme d'environnement et d'approbation est réel, pas la persistance de la production.
@@ -271,7 +271,7 @@ Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `cho
 | TP | Branches |
 |---|---|
 | TP 1 (Jour 1, dont les bonus) | `chore/tp1-regles-contribution`, `feat/tp1-priorite-taches`, `docs/tp1-rapport-jour1`, `ci/tp1-premier-pipeline`, `ci/tp1-industrialiser`, `docs/tp1-rapport-1c`, `chore/tp1-commits-signes-precommit`, `docs/tp1-rapport-bonus` |
-| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente` |
+| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto`, `ci/tp2-deploiement`, `docs/tp2-rapport-deploiement`, `docs/tp2-capture-attente`, `docs/tp2-capture-review` |
 
 ## Annexe : journaux de preuve
 
@@ -650,4 +650,15 @@ queued	2026-12-01T13:58:25Z
 queued	2026-12-01T13:58:25Z
 in_progress	2026-12-01T13:58:27Z
 success	2026-12-01T13:58:43Z
+```
+
+#### Run CD #15 (PR #25) : attente puis approbation
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/deployments/8197820395/statuses --jq '.[]|[.state,.created_at]|@tsv' | tac
+waiting	2026-12-01T14:03:53Z
+queued	2026-12-01T14:04:09Z
+queued	2026-12-01T14:04:10Z
+in_progress	2026-12-01T14:04:11Z
+success	2026-12-01T14:04:23Z
 ```
