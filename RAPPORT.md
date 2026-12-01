@@ -50,7 +50,7 @@ Commit local annulé avec `git reset --hard origin/main`.
 
 ### Durée du pipeline avant / après cache
 
-Workflow `.github/workflows/ci.yml` (PR #4, branche `ci/premier-pipeline`), première exécution, sans cache :
+Workflow `.github/workflows/ci.yml` (PR #4, branche `ci/tp1-premier-pipeline`), première exécution, sans cache :
 
 | Mesure | Durée |
 |---|---|
@@ -123,7 +123,7 @@ mais n'a pas été exercée par un test dédié.
 
 ## Jour 2 – Build, versionnement et déploiement continu
 
-### TP 2A : image Docker (branche `feat/conteneurisation`)
+### TP 2A : image Docker (branche `feat/tp2-conteneurisation`)
 
 `Dockerfile` multi-stage : l'étape `build` installe les dépendances dans `/install` (`pip install --prefix=/install`), l'image finale (`python:3.12-slim`) ne copie que `/install`, `app/` et `wsgi.py`. Elle tourne sous l'utilisateur UID 10001, lance `gunicorn -b 0.0.0.0:8000 wsgi:app`, reçoit `APP_VERSION` via `ARG` → `ENV`, écrit sa base dans `/tmp/vincitasks.db` et déclare un `HEALTHCHECK` sur `/health` (via `python urllib`, car `curl` n'existe pas dans l'image slim). `.dockerignore` exclut `.git`, `.venv`, `tests`, `*.db` et les fichiers inutiles au runtime.
 
@@ -218,3 +218,322 @@ Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
+
+## Convention de nommage des branches
+
+Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `chore`, `docs`) reste en préfixe, comme pour les commits, et `tp1` ou `tp2` indique le TP concerné. Elles ont été renommées après coup, en local et à distance (chaque SHA vérifié avant de supprimer l'ancien nom distant). Les PR déjà fusionnées gardent l'ancien nom de branche dans leur historique GitHub.
+
+| TP | Branches |
+|---|---|
+| TP 1 (Jour 1, dont les bonus) | `chore/tp1-regles-contribution`, `feat/tp1-priorite-taches`, `docs/tp1-rapport-jour1`, `ci/tp1-premier-pipeline`, `ci/tp1-industrialiser`, `docs/tp1-rapport-1c`, `chore/tp1-commits-signes-precommit`, `docs/tp1-rapport-bonus` |
+| TP 2 (Jour 2) | `feat/tp2-conteneurisation`, `ci/tp2-publication-image`, `docs/tp2-rapport-publication`, `feat/tp2-compose`, `ci/tp2-actions-sha`, `fix/tp2-dockerfile-sans-syntax`, `ci/tp2-runner-version-fixe`, `ci/tp2-versionnement-auto`, `docs/tp2-versionnement-auto` |
+
+## Annexe : journaux de preuve
+
+Sorties réelles des commandes, rejouées le 2026-12-01. Les identifiants de runs et de PR renvoient à GitHub.
+
+### A. Jour 1 : contrôle des changements
+
+#### Push direct sur main refusé (étape 4)
+
+```text
+$ echo test >> README.md && git commit -qam "test: push direct interdit"; git push; rc=$?; git reset -q --hard origin/main; exit $rc
+ruff.................................................(no files to check)Skipped
+remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/adam-benyekkou/VinciTasks/rules?ref=refs%2Fheads%2Fmain        
+remote: 
+remote: - Changes must be made through a pull request.        
+remote: 
+remote: - 3 of 3 required status checks are expected.        
+remote: 
+To https://github.com/adam-benyekkou/VinciTasks.git
+ ! [remote rejected] main -> main (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/adam-benyekkou/VinciTasks.git'
+[exit 1]
+```
+
+#### Règles qui s'appliquent réellement à main
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/rules/branches/main --jq '.[].type'
+deletion
+non_fast_forward
+pull_request
+required_status_checks
+required_signatures
+[exit 0]
+```
+
+#### Détail des status checks exigés
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/rules/branches/main --jq '.[]|select(.type=="required_status_checks")|.parameters|{strict:.strict_required_status_checks_policy, checks:[.required_status_checks[].context]}'
+{"checks":["Lint (ruff)","Test (Python 3.11)","Test (Python 3.12)"],"strict":true}
+[exit 0]
+```
+
+#### PR #6 (test cassé) : checks et fusion bloquée
+
+```text
+$ gh pr checks 6 | grep -v hint | cut -f1,2,3; gh pr view 6 --json state,mergeStateStatus --jq '"state=" + .state + " mergeStateStatus=" + .mergeStateStatus'
+Test (Python 3.11)	fail	10s
+Test (Python 3.12)	fail	12s
+Lint (ruff)	pass	8s
+state=CLOSED mergeStateStatus=BLOCKED
+[exit 0]
+```
+
+#### Commit signé : vérification locale et côté GitHub
+
+```text
+$ git log --show-signature -1 6ca0e7a --format='%h %s' | grep -E 'Good|^[0-9a-f]{7} '; gh api repos/adam-benyekkou/VinciTasks/commits/6ca0e7a --jq '"6ca0e7a verified=\(.commit.verification.verified) reason=\(.commit.verification.reason)"'
+Good "git" signature for cavy.protocol.dev@proton.me with ED25519 key SHA256:cHQMtnG7m01ZL8FgwUOkjQ4UQJl+O8BIPoARQiWu7e4
+6ca0e7a chore: ajouter un hook pre-commit ruff
+6ca0e7a verified=true reason=valid
+[exit 0]
+```
+
+#### Commit non signé (PR #9, fermée) : refusé par required_signatures
+
+```text
+$ gh api repos/adam-benyekkou/VinciTasks/commits/44cded4 --jq '"44cded4 verified=\(.commit.verification.verified) reason=\(.commit.verification.reason)"'
+44cded4 verified=false reason=unsigned
+[exit 0]
+```
+
+#### Tests et lint en local
+
+```text
+$ .venv/bin/python -m pytest -q; .venv/bin/ruff check .
+.........                                                                [100%]
+9 passed in 0.10s
+All checks passed!
+[exit 0]
+```
+
+### B. Jour 1 : pipeline CI
+
+#### Durée de pip install : sans cache (TP 1B), puis cache vide, puis cache restauré (TP 1C)
+
+```text
+$ echo 'TP 1B, run 46432410487 (sans cache) :'; gh run view 46432410487 --json jobs --jq '.jobs[].steps[]|select(.name|test("pip install"))|"  "+.name+" "+.startedAt[11:19]+" -> "+.completedAt[11:19]'; for a in 1 2 3; do echo "TP 1C, run 46440589835, passage $a :"; gh run view 46440589835 --attempt $a --json jobs --jq '.jobs[]|select(.name|test("Test"))|.name+" : "+(.steps[]|select(.name|test("pip install"))|.startedAt[11:19]+" -> "+.completedAt[11:19])'; done
+TP 1B, run 46432410487 (sans cache) :
+  Run pip install -r requirements-dev.txt 13:50:08 -> 13:50:15
+TP 1C, run 46440589835, passage 1 :
+Test (Python 3.12) : 14:35:38 -> 14:35:42
+Test (Python 3.11) : 14:35:32 -> 14:35:36
+TP 1C, run 46440589835, passage 2 :
+Test (Python 3.12) : 14:36:19 -> 14:36:22
+Test (Python 3.11) : 14:36:18 -> 14:36:21
+TP 1C, run 46440589835, passage 3 :
+Test (Python 3.12) : 14:36:58 -> 14:37:02
+Test (Python 3.11) : 14:36:57 -> 14:36:59
+[exit 0]
+```
+
+#### Cache restauré (log setup-python, passage 2)
+
+```text
+$ gh run view 46440589835 --attempt 2 --log | grep -E 'Cache (hit|restored)' | head -2 | cut -f3-
+2026-11-30T14:36:06.5465989Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.12.16-pip-6a44610c05e8df4232ed888919cfe60c3a34f9f5081abf1243ed67ba85647c53
+2026-11-30T14:36:06.8119671Z Cache restored successfully
+[exit 0]
+```
+
+#### Test volontairement cassé (PR #4) : cause de l'échec
+
+```text
+$ gh run view 46432601678 --log-failed | grep -E 'AssertionError|FAILED|exit code' | cut -f3-
+2026-11-30T13:51:22.8580269Z E       AssertionError: assert 'ok' == 'ko'
+2026-11-30T13:51:22.8582646Z tests/test_tasks.py:4: AssertionError
+2026-11-30T13:51:22.8585342Z FAILED tests/test_tasks.py::test_health - AssertionError: assert 'ok' == 'ko'
+2026-11-30T13:51:22.8960098Z ##[error]Process completed with exit code 1.
+[exit 0]
+```
+
+### C. Jour 2 : image, publication, compose
+
+#### Tailles des images (slim multi-stage contre image complète)
+
+```text
+$ docker images --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E 'REPOSITORY|^vincitasks'
+REPOSITORY:TAG                                       SIZE
+vincitasks:full                                      1.62GB
+vincitasks:local                                     194MB
+[exit 0]
+```
+
+#### Image publiée : mêmes digests pour 1.1.0 et le tag sha
+
+```text
+$ for t in 1.1.0 sha-9746f84; do echo -n "$t  "; docker buildx imagetools inspect ghcr.io/adam-benyekkou/vincitasks:$t | grep -m1 Digest; done
+1.1.0  Digest:    sha256:930b1dea41375b73312697cc1ddb12e2014dd00b3770d329a64337e7cc8e709e
+sha-9746f84  Digest:    sha256:930b1dea41375b73312697cc1ddb12e2014dd00b3770d329a64337e7cc8e709e
+[exit 0]
+```
+
+#### Image publiée : exécution (version, utilisateur non root)
+
+```text
+$ docker rm -f vlog >/dev/null 2>&1; docker run -d --name vlog -p 8003:8000 ghcr.io/adam-benyekkou/vincitasks:1.1.0 >/dev/null; for i in $(seq 1 20); do curl -sf localhost:8003/health && break; sleep 1; done; echo; docker exec vlog id; docker rm -f vlog >/dev/null
+{"status":"ok","version":"1.1.0"}
+
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+[exit 0]
+```
+
+#### Compose durci : état, utilisateur, lecture seule
+
+```text
+$ docker compose up -d 2>&1 | tail -1; for i in $(seq 1 20); do curl -sf localhost:8000/health && break; sleep 1; done; echo; docker compose exec vincitasks id; docker inspect vincitasks --format 'image={{.Config.Image}}{{println}}user={{.Config.User}} readonly={{.HostConfig.ReadonlyRootfs}} capdrop={{.HostConfig.CapDrop}} secopt={{.HostConfig.SecurityOpt}}'; docker compose exec vincitasks sh -c 'touch /app/x'; docker compose down 2>&1 | tail -1
+ Container vincitasks Started 
+{"status":"ok","version":"1.0.0"}
+
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+image=ghcr.io/adam-benyekkou/vincitasks:1.0.0@sha256:37fbe29f7e4be253570fb97f16c93516d1043511712ef667f8247ff1033a5013
+user=10001:10001 readonly=true capdrop=[ALL] secopt=[no-new-privileges:true]
+touch: cannot touch '/app/x': Read-only file system
+ Network vincitasks_default Removed 
+[exit 0]
+```
+
+### D. Jour 2 : versionnement automatique et protection des tags
+
+#### Test du calcul de version (10 cas, dépôt jetable)
+
+```text
+$ bash .github/scripts/test-next-version.sh
+ok   HEAD tague v1.0.0 -> 'v1.0.0'
+ok   docs/ci/chore seulement -> ''
+ok   fix -> 'v1.0.1'
+ok   fix + perf -> 'v1.0.1'
+ok   feat + fix -> 'v1.1.0'
+ok   BREAKING CHANGE dans le corps -> 'v2.0.0'
+ok   HEAD deja tague -> 'v2.0.0'
+ok   fix apres v2.0.0 -> 'v2.0.1'
+ok   feat! apres v2.0.0 -> 'v3.0.0'
+ok   sujet de merge ignore -> 'v3.0.0'
+[exit 0]
+```
+
+#### Version calculée sur le dépôt réel (HEAD non tagué : aucun changement livrable depuis v1.1.0)
+
+```text
+$ bash .github/scripts/next-version.sh; echo "(sortie vide = aucun tag)"; git tag -l 'v*' | sort -V
+(sortie vide = aucun tag)
+v1.0.0
+v1.1.0
+[exit 0]
+```
+
+#### CD, fusion de la PR #18 : le job version crée v1.1.0
+
+```text
+$ gh run view 46631658188 --log | grep -E 'Version \(tag semver\)' | grep -E 'new tag|Tag v1' | grep -v 'echo ' | cut -f3-
+2026-12-01T10:57:12.4831018Z  * [new tag]         v1.0.0                 -> v1.0.0
+2026-12-01T10:57:14.8603493Z  * [new tag]         v1.1.0 -> v1.1.0
+2026-12-01T10:57:14.8635522Z Tag v1.1.0 créé.
+[exit 0]
+```
+
+La ligne `* [new tag] v1.0.0` est le `checkout` qui récupère l'historique et les tags existants (`fetch-depth: 0`). La création est la ligne `v1.1.0 -> v1.1.0` suivie de `Tag v1.1.0 créé.`.
+
+#### CD, fusion de la PR #19 (docs seulement) : aucun tag créé
+
+```text
+$ gh run view 46632753724 --log | grep -E 'Version \(tag semver\)' | grep 'Aucun changement' | grep -v 'echo ' | cut -f3-
+2026-12-01T11:03:56.5747483Z Aucun changement livrable (feat, fix, perf) : pas de nouveau tag.
+[exit 0]
+```
+
+#### Tags protégés : suppression de v1.0.0 refusée
+
+```text
+$ git push origin :refs/tags/v1.0.0
+remote: error: GH013: Repository rule violations found for refs/tags/v1.0.0.        
+remote: Review all repository rules at https://github.com/adam-benyekkou/VinciTasks/rules?ref=refs%2Ftags%2Fv1.0.0        
+remote: 
+remote: - Cannot delete this tag        
+remote: 
+To https://github.com/adam-benyekkou/VinciTasks.git
+ ! [remote rejected] v1.0.0 (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/adam-benyekkou/VinciTasks.git'
+[exit 1]
+```
+
+#### Tags protégés : v1.0.0 toujours en place
+
+```text
+$ git ls-remote --tags origin 'refs/tags/v1.0.0*' | cut -c1-7,41-
+15ee493	refs/tags/v1.0.0
+175dad9	refs/tags/v1.0.0^{}
+[exit 0]
+```
+
+#### Actions épinglées par SHA (aucune référence @vN restante)
+
+```text
+$ grep -h 'uses:' .github/workflows/*.yml | sed -E 's/^ *(- )?//; s/^uses: //' | sort -u | cut -c1-110; echo "restantes en @vN : $(grep -hE 'uses: .*@v[0-9]+ *$' .github/workflows/*.yml | wc -l)"
+actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+restantes en @vN : 0
+[exit 0]
+```
+
+### E. Branches (convention type/tpN-nom)
+
+#### Branches distantes
+
+```text
+$ git ls-remote --heads origin | awk '{print substr($1,1,7), $2}' | sed 's#refs/heads/##'
+d0c103c chore/tp1-commits-signes-precommit
+59adfd2 chore/tp1-regles-contribution
+0779aa6 ci/tp1-industrialiser
+075d2a9 ci/tp1-premier-pipeline
+0bd13e1 ci/tp2-actions-sha
+53bbebe ci/tp2-publication-image
+f9706c4 ci/tp2-runner-version-fixe
+2f34707 ci/tp2-versionnement-auto
+53f1c0a docs/tp1-rapport-1c
+d4b5c47 docs/tp1-rapport-bonus
+0293484 docs/tp1-rapport-jour1
+8970c40 docs/tp2-rapport-publication
+4e9281b docs/tp2-versionnement-auto
+4c17ba4 feat/tp1-priorite-taches
+86275fd feat/tp2-compose
+0cf5736 feat/tp2-conteneurisation
+1653b61 fix/tp2-dockerfile-sans-syntax
+543aeff main
+[exit 0]
+```
+
+#### PR du dépôt
+
+```text
+$ gh pr list --state all --limit 30 --json number,state,title --jq '.[]|[.number,.state,.title]|@tsv' | sort -n
+1	MERGED	chore: ajouter CODEOWNERS et modèle de pull request
+2	MERGED	feat: ajouter le champ priorite aux taches
+3	MERGED	docs: documenter le jour 1 dans le rapport
+4	MERGED	ci: ajouter le premier pipeline d'integration continue
+5	MERGED	ci: industrialiser le pipeline (lint, matrice, cache, concurrency)
+6	CLOSED	test: PR volontairement cassee (ne pas fusionner)
+7	MERGED	docs: documenter le TP 1C dans le rapport
+8	MERGED	chore: hook pre-commit ruff et commits signes
+9	CLOSED	test: commit non signe (ne pas fusionner)
+10	MERGED	docs: documenter les bonus signature et pre-commit
+11	MERGED	feat: conteneuriser l'application avec un Dockerfile multi-stage
+12	MERGED	ci: publier l'image sur ghcr.io depuis le pipeline CD
+13	MERGED	docs: documenter la publication de l'image et la version 1.0.0
+14	MERGED	feat: ajouter un compose durci pour l'image publiee
+15	MERGED	ci: epingler les actions par SHA
+16	MERGED	fix: retirer la directive syntax du Dockerfile
+17	MERGED	ci: fixer la version des runners sur ubuntu-24.04
+18	MERGED	ci: creer automatiquement le tag semver depuis les Conventional Commits
+19	MERGED	docs: documenter le versionnement automatique dans le README et le rapport
+[exit 0]
+```
