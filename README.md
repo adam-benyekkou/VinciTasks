@@ -60,6 +60,17 @@ bash .github/scripts/test-next-version.sh
 
 `compose.yaml` référence l'image par tag **et** digest : après une nouvelle version, mettre à jour les deux.
 
+## Environnements et déploiement continu
+
+Chaque fusion dans `main` enchaîne : image → `recette` → `production`. Les jobs déploient l'image par **digest** (`ghcr.io/adam-benyekkou/vincitasks@sha256:…`), puis vérifient que `/health` renvoie la version attendue.
+
+| Environnement | Règles | Branches autorisées |
+|---|---|---|
+| `recette` | aucune approbation | `main`, tags `v*` |
+| `production` | approbation requise (le propriétaire, en solo) | `main`, tags `v*` |
+
+La production attend l'approbation dans l'onglet Actions ; elle écrit ensuite un résumé (image, version, commit, auteur). Les scripts `scripts/deploy.sh` et `scripts/smoke-test.sh` sont en LF (`.gitattributes`) et appelés par `bash`, car le bit exécutable n'est pas fiable sous Windows.
+
 ## Points d'entrée
 
 | Méthode | Route | Rôle |
