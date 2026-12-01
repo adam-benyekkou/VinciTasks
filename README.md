@@ -15,6 +15,18 @@ ruff check .                     # analyse de style
 python wsgi.py                   # API sur http://localhost:8000
 ```
 
+## Lancer avec Docker Compose
+
+Une commande suffit, avec l'image publiée épinglée par version et digest :
+
+```bash
+docker compose up -d
+curl http://localhost:8000/health
+docker compose down
+```
+
+Le conteneur tourne en UID 10001, en lecture seule, sans capacités et avec un healthcheck sur `/health`.
+
 ## Hook pre-commit
 
 `ruff` s'exécute avant chaque commit. À activer une fois après `pip install -r requirements-dev.txt` :
@@ -35,30 +47,23 @@ git config commit.gpgsign true
 
 ## Versions et releases
 
-Les numéros de version ne se gèrent pas à la main : le pipeline CD les déduit des [Conventional Commits](https://www.conventionalcommits.org/fr/) fusionnés dans `main` depuis le dernier tag `vX.Y.Z`.
+Le versionnement est géré par [release-please](https://github.com/googleapis/release-please) à partir des [Conventional Commits](https://www.conventionalcommits.org/fr/). Le workflow `Release Please` s'exécute à chaque push sur `main` :
+
+1. il ouvre ou met à jour une PR `chore(main): release X.Y.Z` avec `CHANGELOG.md` et `version.txt` ;
+2. la fusion de cette PR crée le tag `vX.Y.Z` et la GitHub Release.
 
 | Commits | Version | Exemple |
 |---|---|---|
 | `feat!:` ou `BREAKING CHANGE` | majeure | `1.4.2` → `2.0.0` |
 | `feat:` | mineure | `1.0.0` → `1.1.0` |
 | `fix:` ou `perf:` | patch | `1.1.0` → `1.1.1` |
-| `docs`, `ci`, `chore`, `test`, `refactor` | aucun tag | |
+| `docs`, `ci`, `chore`, `test`, `refactor` | aucune PR de release | |
 
-À chaque fusion dans `main`, le workflow `CD` :
+Chaque fusion publie l'image `sha-<commit>`. Un tag `vX.Y.Z` publié par release-please ajoute le tag `X.Y.Z` à l'image et passe `APP_VERSION` à `X.Y.Z`. Les tags `v*` ne peuvent être ni supprimés ni déplacés (ruleset `tags-release`).
 
-1. calcule la version (`.github/scripts/next-version.sh`) ;
-2. s'il y a un changement livrable, crée et pousse le tag `vX.Y.Z` ;
-3. construit l'image et la publie sur `ghcr.io/adam-benyekkou/vincitasks` avec les tags `sha-<commit>` et `X.Y.Z`.
+La PR de release doit déclencher la CI pour être fusionnable. GitHub ne déclenche pas de workflow pour un événement créé avec `GITHUB_TOKEN` : le workflow utilise `secrets.RELEASE_PLEASE_TOKEN` (PAT) quand il existe, sinon `GITHUB_TOKEN`. Sans ce secret, lancer la CI manuellement sur la branche de release. Créer le PAT dans Settings › Developer settings › Personal access tokens (fine-grained), avec `Contents` et `Pull requests` en écriture, puis l'ajouter dans Settings › Secrets and variables › Actions.
 
-Sans changement livrable, seule l'image `sha-<commit>` est publiée. Écrivez donc des messages de commit conformes, et des titres de PR conformes si vous fusionnez en *squash*. Les tags `v*` ne peuvent être ni supprimés ni déplacés (ruleset `tags-release`).
-
-Tester la logique de calcul en local :
-
-```bash
-bash .github/scripts/test-next-version.sh
-```
-
-`compose.yaml` référence l'image par tag **et** digest : après une nouvelle version, mettre à jour les deux.
+`docker-compose.yml` référence l'image par tag **et** digest : après une nouvelle version, mettre à jour les deux.
 
 ## Environnements et déploiement continu
 
@@ -73,7 +78,7 @@ La production attend l'approbation dans l'onglet Actions ; elle écrit ensuite u
 
 ## Releases et retour arrière
 
-Un tag poussé à la main déclenche `CD`, puis le job `release` crée la GitHub Release avec des notes générées (`gh release create … --generate-notes --verify-tag`). Les tags créés par le job `version` avec `GITHUB_TOKEN` ne déclenchent pas ce job : il faut pousser le tag manuellement.
+La GitHub Release est créée par release-please (voir ci-dessus), pas par un job `gh release create`. Un tag `vX.Y.Z` déclenche `CD` pour publier l'image `X.Y.Z` et la déployer.
 
 Pour revenir à une version : Actions › **Rollback production** › Run workflow, saisir par exemple `1.0.0`. Le job passe par l'environnement `production` (approbation), vérifie que l'image existe, la déploie et lance le test de fumée.
 
