@@ -1,0 +1,22 @@
+services:
+  vincitasks:
+    # Version et digest épinglés : jamais `latest`, et un tag repointé ne change pas l'image tirée.
+    image: ghcr.io/adam-benyekkou/vincitasks:1.0.0@sha256:37fbe29f7e4be253570fb97f16c93516d1043511712ef667f8247ff1033a5013
+    container_name: vincitasks
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp  # la base SQLite (VINCITASKS_DB=/tmp/vincitasks.db) y est écrite
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
