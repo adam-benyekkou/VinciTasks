@@ -1,4 +1,10 @@
 """Tests de non-régression des failles corrigées au TP 3C."""
+import runpy
+from pathlib import Path
+
+from flask import Flask
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_search_rejects_sql_injection(client):
@@ -33,3 +39,13 @@ def test_yaml_import_still_accepts_a_list(client):
     resp = client.post("/tasks/import", data="- un\n- deux\n")
     assert resp.status_code == 201
     assert resp.get_json() == {"imported": 2}
+
+
+def test_dev_server_is_local_and_without_debug(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(Flask, "run", lambda self, *args, **kwargs: calls.append(kwargs))
+    monkeypatch.chdir(tmp_path)
+    runpy.run_path(str(ROOT / "wsgi.py"), run_name="__main__")
+    assert len(calls) == 1
+    assert not calls[0].get("debug", False)
+    assert calls[0].get("host", "127.0.0.1") == "127.0.0.1"
