@@ -232,7 +232,13 @@ Le job production est resté en `waiting` de 13:38:33 à 13:40:20, puis a été 
 
 Le même chemin a été rejoué aux fusions des PR #24 et #25 (documentation). La capture `etape7-attente-approbation.png` provient du run #15 (PR #25) : le job production est resté en `waiting` de 14:03:53 à 14:04:09, avec l'écran « adam-benyekkou requested your review to deploy to production », puis a été approuvé et a terminé en 14 s.
 
-Captures : `docs/captures/etape7-pipeline-valide.png` (les quatre jobs verts du run #13), `docs/captures/etape7-attente-approbation.png` (run #15, production en attente) et `docs/captures/etape7-approbation-production.png` (événement d'approbation). Les statuts datés sont dans l'annexe F.
+Captures : les quatre jobs verts du run #13, le run #15 en attente d'approbation et l'événement d'approbation. Les statuts datés sont dans l'annexe F.
+
+![Pipeline CD validé](docs/captures/etape7-pipeline-valide.png)
+
+![Production en attente d'approbation](docs/captures/etape7-attente-approbation.png)
+
+![Approbation de la production](docs/captures/etape7-approbation-production.png)
 
 **Limites.**
 - La cible est un conteneur Docker sur le runner GitHub, détruit avec la machine : le mécanisme d'environnement et d'approbation est réel, pas la persistance de la production.
@@ -251,7 +257,9 @@ Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y
 
 **Pourquoi v1.1.0 est une version mineure.** Le seul changement livrable entre `v1.0.0` et `v1.1.0` est `feat: ajouter un compose durci` (PR #14) : un ajout rétrocompatible, sans rupture de contrat, donc une mineure. Le champ priorité (PR #2) est bien présent dans le code de `v1.1.0` ; il a été fusionné avant `v1.0.0`, donc il n'apparaît pas dans les notes générées entre `v1.0.0` et `v1.1.0`. Aucun `feat!` ni `BREAKING CHANGE` ne justifie une majeure.
 
-**Release publiée.** `v1.1.0` : <https://github.com/adam-benyekkou/VinciTasks/releases/tag/v1.1.0>, publiée le 2026-12-01T14:59:26Z, notes générées depuis `v1.0.0` (6 PR, comparaison `v1.0.0...v1.1.0`). Capture : `docs/captures/etape8-release-v1.1.0.png`.
+**Release publiée.** `v1.1.0` : <https://github.com/adam-benyekkou/VinciTasks/releases/tag/v1.1.0>, publiée le 2026-12-01T14:59:26Z, notes générées depuis `v1.0.0` (6 PR, comparaison `v1.0.0...v1.1.0`).
+
+![Release v1.1.0](docs/captures/etape8-release-v1.1.0.png)
 
 **Limite historique du tag automatique.** Le job `version` poussait le tag avec `GITHUB_TOKEN` ; GitHub ne déclenche pas de nouveau workflow pour un événement créé par ce jeton. C'est l'une des raisons de la migration vers release-please. Celle-ci calcule et crée le tag, mais sa PR de release a besoin de `RELEASE_PLEASE_TOKEN` pour déclencher la CI (voir plus haut). Le tag `v1.1.0` étant antérieur au job `release` et le ruleset interdisant de le recréer, cette release a été créée à la main avec `gh release create v1.1.0 --generate-notes --verify-tag`.
 
@@ -270,7 +278,9 @@ Remarques : le digest ci-dessus est celui de l'index OCI (build-push-action v6 y
 | Test de fumée réussi | 15:00:37 | **+57 s** |
 | Fin du job | 15:00:42 | +62 s |
 
-Temps de restauration mesuré : **57 secondes** entre la décision et le test de fumée réussi (62 s jusqu'à la fin du job). Détail : 21 s d'attente d'approbation, 11 s de vérification de l'image, 16 s de tirage/déploiement, 2 s de test de fumée, le reste en préparation du runner. Capture : `docs/captures/etape10-rollback.png` (approbation et job vert).
+Temps de restauration mesuré : **57 secondes** entre la décision et le test de fumée réussi (62 s jusqu'à la fin du job). Détail : 21 s d'attente d'approbation, 11 s de vérification de l'image, 16 s de tirage/déploiement, 2 s de test de fumée, le reste en préparation du runner.
+
+![Rollback 1.0.0 approuvé](docs/captures/etape10-rollback.png)
 
 **Deux idées pour réduire le temps.**
 1. Supprimer l'attente d'approbation pour le rollback : environnement dédié sans relecteur, ou approbation automatique de secours (break-glass) avec alerte. Gain mesuré : ~21 s.
