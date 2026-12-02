@@ -1,0 +1,8 @@
+# Empreintes acceptées. Une empreinte ignorée reste présente dans l'historique Git.
+
+# STORAGE_SECRET_ACCESS_KEY, secret fictif du TP, traité comme exposé.
+# Retiré du code et déclaré révoqué le 2026-12-02 (révocation simulée : aucun fournisseur réel).
+9e5a3f8ee2386d729aacc059df762502c67b3969:app/config.py:generic-api-key:10
+
+# Faux positif : empreinte d'une clé publique de signature SSH citée dans le rapport (ajouté le 2026-12-02).
+596d1b654867181ae27a6df68e8a685603342352:RAPPORT.md:generic-api-key:290
