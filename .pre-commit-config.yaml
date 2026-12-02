@@ -3,3 +3,7 @@ repos:
     rev: v0.7.4  # même version que requirements-dev.txt
     hooks:
       - id: ruff
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1  # même version que le job Secrets
+    hooks:
+      - id: gitleaks
