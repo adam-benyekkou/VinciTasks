@@ -413,7 +413,7 @@ Contrôle : `actionlint` 1.7.7, exit 0.
 | `wsgi.py` : `debug=True` et écoute sur `0.0.0.0` en lancement direct. L'image démarre par gunicorn et ne passe pas par ce bloc. bandit signale l'écoute (B104). | R4 | Désactiver le mode debug. |
 | Contrôle bandit automatisé ajouté au TP 3B ; il échoue sur le code actuel. | R4 | Corriger le code. |
 | La revue par une personne distincte n'est pas exigée (dépôt solo). | R2 | Exiger une approbation avec un binôme. |
-| Le déploiement avec le secret d'environnement réel n'a pas encore tourné ; seul un essai local avec une valeur de test a été fait. | R7 | Vérifier le run CD après la fusion. |
+| Déploiement avec le secret d'environnement réel vérifié : run CD `46868118012` (commit `e68b0e0`) réussi, `SECRET_KEY: ***` dans le journal de production, `/health` → version `sha-e68b0e0`. Approbation par le compte `adam-benyekkou`, seul relecteur. | R7 | Clos. La séparation auteur/relecteur (R2) reste absente. |
 | Capture du commit refusé absente (sortie texte seulement). Dependabot a ouvert les PR #34 à #44, non fusionnées. | | Ajouter la capture. |
 
 ### TP 3B : pipeline de sécurité (étape 7)
@@ -487,7 +487,7 @@ Aucun de ces outils n'a signalé `debug=True` (`wsgi.py:6`), trouvé à la lectu
 - Toute fusion vers `main` est bloquée jusqu'aux corrections, y compris les PR Dependabot ; celles ouvertes avant ce changement devront être mises à jour pour lancer les nouveaux jobs.
 - `cd.yml` publie l'image indépendamment de `security.yml` : R5 (analyse avant publication) n'est pas garantie par le pipeline de livraison lui-même.
 - Le SBOM est produit par commit analysé, pas rattaché à la Release : R6 est partiellement couverte.
-- À la fusion de la PR #33, `Release Please` a échoué (`GitHub Actions is not permitted to create or approve pull requests`) ; le déploiement en production attendait encore son approbation lors de ce relevé.
+- À la fusion de la PR #33, `Release Please` a échoué (`GitHub Actions is not permitted to create or approve pull requests`). Le déploiement en production de ce même commit a ensuite été approuvé et a réussi.
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
 
