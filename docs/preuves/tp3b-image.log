@@ -1,0 +1,790 @@
+15:06:25 Current runner version: '2.338.2'
+15:06:25 ##[group]Runner Image Provisioner
+15:06:25 Hosted Compute Agent
+15:06:25 Version: 20261111.635
+15:06:25 Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+15:06:25 Build Date: 2026-11-11T01:49:01Z
+15:06:25 Worker ID: {915488a9-e1d2-4ff5-9c25-99f7ff0d73b8}
+15:06:25 Region: us-west-2
+15:06:25 Cloud: AWS
+15:06:25 ##[endgroup]
+15:06:25 ##[group]Operating System
+15:06:25 Ubuntu
+15:06:25 24.04.5
+15:06:25 LTS
+15:06:25 ##[endgroup]
+15:06:25 ##[group]Runner Image
+15:06:25 Image: ubuntu-24.04
+15:06:25 Version: 20261122.23.1
+15:06:25 Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+15:06:25 Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+15:06:25 ##[endgroup]
+15:06:25 ##[group]GITHUB_TOKEN Permissions
+15:06:25 Contents: read
+15:06:25 Metadata: read
+15:06:25 ##[endgroup]
+15:06:25 Secret source: Actions
+15:06:25 Cache mode: write
+15:06:25 Prepare workflow directory
+15:06:25 Prepare all required actions
+15:06:25 Getting action download info
+15:06:25 Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+15:06:27 Download action repository 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25' (SHA:ed142fd0673e97e23eac54620cfb913e5ce36c25)
+15:06:28 Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+15:06:28 Getting action download info
+15:06:28 Download action repository 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514' (SHA:3fb12ec12f41e471780db15c232d5dd185dcb514)
+15:06:29 Download action repository 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae' (SHA:27d5ce7f107fe9357f9df03efb73ab90386fccae)
+15:06:29 Getting action download info
+15:06:29 Download action repository 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb' (SHA:9255dc7a253b0ccc959486e2bca901246202afeb)
+15:06:30 Download action repository 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' (SHA:8e8c483db84b4bee98b60c0593521ed34d9990e8)
+15:06:30 Complete job name: image
+15:06:30 ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+15:06:30 with:
+15:06:30   persist-credentials: false
+15:06:30   repository: adam-benyekkou/VinciTasks
+15:06:30   token: ***
+15:06:30   ssh-strict: true
+15:06:30   ssh-user: git
+15:06:30   clean: true
+15:06:30   sparse-checkout-cone-mode: true
+15:06:30   fetch-depth: 1
+15:06:30   fetch-tags: false
+15:06:30   show-progress: true
+15:06:30   lfs: false
+15:06:30   submodules: false
+15:06:30   set-safe-directory: true
+15:06:30   allow-unsafe-pr-checkout: false
+15:06:30 ##[endgroup]
+15:06:34 Syncing repository: adam-benyekkou/VinciTasks
+15:06:34 ##[group]Getting Git version info
+15:06:34 Working directory is '/home/runner/work/VinciTasks/VinciTasks'
+15:06:34 [command]/usr/bin/git version
+15:06:34 git version 2.56.1
+15:06:34 ##[endgroup]
+15:06:34 Temporarily overriding HOME='/home/runner/work/_temp/269f566a-cb9a-4194-84ad-f18b90cb5295' before making global git config changes
+15:06:34 Adding repository directory to the temporary git global config as a safe directory
+15:06:34 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/VinciTasks/VinciTasks
+15:06:34 Deleting the contents of '/home/runner/work/VinciTasks/VinciTasks'
+15:06:34 ##[group]Initializing the repository
+15:06:34 [command]/usr/bin/git init /home/runner/work/VinciTasks/VinciTasks
+15:06:34 hint: Using 'master' as the name for the initial branch. This default branch name
+15:06:34 hint: will change to "main" in Git 3.0. To configure the initial branch name
+15:06:34 hint: to use in all of your new repositories, which will suppress this warning,
+15:06:34 hint: call:
+15:06:34 hint:
+15:06:34 hint: 	git config --global init.defaultBranch <name>
+15:06:34 hint:
+15:06:34 hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+15:06:34 hint: 'development'. The just-created branch can be renamed via this command:
+15:06:34 hint:
+15:06:34 hint: 	git branch -m <name>
+15:06:34 hint:
+15:06:34 hint: Disable this message with "git config set advice.defaultBranchName false"
+15:06:34 Initialized empty Git repository in /home/runner/work/VinciTasks/VinciTasks/.git/
+15:06:34 [command]/usr/bin/git remote add origin https://github.com/adam-benyekkou/VinciTasks
+15:06:34 ##[endgroup]
+15:06:34 ##[group]Disabling automatic garbage collection
+15:06:34 [command]/usr/bin/git config --local gc.auto 0
+15:06:34 ##[endgroup]
+15:06:34 ##[group]Setting up auth
+15:06:34 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:34 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:34 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:34 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:34 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:34 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:34 [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+15:06:34 ##[endgroup]
+15:06:34 ##[group]Fetching the repository
+15:06:34 [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1dc9eb444ae31a8ce94025bce640e4dc250e7097:refs/remotes/pull/45/merge
+15:06:35 From https://github.com/adam-benyekkou/VinciTasks
+15:06:35  * [new ref]         1dc9eb444ae31a8ce94025bce640e4dc250e7097 -> pull/45/merge
+15:06:35 ##[endgroup]
+15:06:35 ##[group]Determining the checkout info
+15:06:35 ##[endgroup]
+15:06:35 [command]/usr/bin/git sparse-checkout disable
+15:06:35 [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+15:06:35 ##[group]Checking out the ref
+15:06:35 [command]/usr/bin/git checkout --progress --force refs/remotes/pull/45/merge
+15:06:35 Note: switching to 'refs/remotes/pull/45/merge'.
+15:06:35
+15:06:35 You are in 'detached HEAD' state. You can look around, make experimental
+15:06:35 changes and commit them, and you can discard any commits you make in this
+15:06:35 state without impacting any branches by switching back to a branch.
+15:06:35
+15:06:35 If you want to create a new branch to retain commits you create, you may
+15:06:35 do so (now or later) by using -c with the switch command. Example:
+15:06:35
+15:06:35   git switch -c <new-branch-name>
+15:06:35
+15:06:35 Or undo this operation with:
+15:06:35
+15:06:35   git switch -
+15:06:35
+15:06:35 Turn off this advice by setting config variable advice.detachedHead to false
+15:06:35
+15:06:35 HEAD is now at 1dc9eb4 Merge 99215413282e81f5aa72caaee19f834abb474562 into e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1
+15:06:35 ##[endgroup]
+15:06:35 [command]/usr/bin/git log -1 --format=%H
+15:06:35 1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:06:35 ##[group]Removing auth
+15:06:35 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:35 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:35 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:35 http.https://github.com/.extraheader
+15:06:35 [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+15:06:35 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:35 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:35 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:35 ##[endgroup]
+15:06:35 ##[group]Run docker build -t "vincitasks:${GITHUB_SHA}" .
+15:06:35 docker build -t "vincitasks:${GITHUB_SHA}" .
+15:06:36 shell: /usr/bin/bash -e {0}
+15:06:36 ##[endgroup]
+15:06:43 #0 building with "default" instance using docker driver
+15:06:43
+15:06:43 #1 [internal] load build definition from Dockerfile
+15:06:43 #1 transferring dockerfile: 1.02kB done
+15:06:43 #1 DONE 0.0s
+15:06:43
+15:06:43 #2 [internal] load metadata for docker.io/library/python:3.12-slim
+15:06:43 #2 ...
+15:06:43
+15:06:43 #3 [auth] library/python:pull token for registry-1.docker.io
+15:06:43 #3 DONE 0.0s
+15:06:43
+15:06:43 #2 [internal] load metadata for docker.io/library/python:3.12-slim
+15:06:44 #2 DONE 0.9s
+15:06:44
+15:06:44 #4 [internal] load .dockerignore
+15:06:44 #4 transferring context: 240B done
+15:06:44 #4 DONE 0.0s
+15:06:44
+15:06:44 #5 [internal] load build context
+15:06:44 #5 transferring context: 4.75kB done
+15:06:44 #5 DONE 0.0s
+15:06:44
+15:06:44 #6 [build 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+15:06:44 #6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+15:06:44 #6 sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 1.75kB / 1.75kB done
+15:06:44 #6 sha256:d497f3e5689c500c07dd6c13dee73cd21ed4da604e09ecd99059843c09ab8cd6 5.66kB / 5.66kB done
+15:06:44 #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.1s
+15:06:44 #6 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.1s
+15:06:44 #6 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0B / 12.12MB 0.1s
+15:06:44 #6 sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 10.37kB / 10.37kB done
+15:06:44 #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.2s done
+15:06:44 #6 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.2s done
+15:06:44 #6 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.2s done
+15:06:44 #6 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.3s done
+15:06:44 #6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.1s
+15:06:45 #6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.5s done
+15:06:45 #6 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6
+15:06:45 #6 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.0s done
+15:06:45 #6 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.1s
+15:06:45 #6 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.3s done
+15:06:45 #6 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 done
+15:06:45 #6 DONE 1.3s
+15:06:45
+15:06:45 #7 [build 2/4] WORKDIR /src
+15:06:45 #7 DONE 0.1s
+15:06:45
+15:06:45 #8 [stage-1 2/6] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
+15:06:45 #8 DONE 0.2s
+15:06:45
+15:06:45 #9 [build 3/4] COPY requirements.txt .
+15:06:45 #9 DONE 0.0s
+15:06:45
+15:06:45 #10 [build 4/4] RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+15:06:46 #10 1.035 Collecting Flask==3.0.3 (from -r requirements.txt (line 1))
+15:06:46 #10 1.076   Downloading flask-3.0.3-py3-none-any.whl.metadata (3.2 kB)
+15:06:46 #10 1.096 Collecting Werkzeug==3.0.3 (from -r requirements.txt (line 2))
+15:06:46 #10 1.105   Downloading werkzeug-3.0.3-py3-none-any.whl.metadata (3.7 kB)
+15:06:46 #10 1.117 Collecting Jinja2==3.1.4 (from -r requirements.txt (line 3))
+15:06:46 #10 1.126   Downloading jinja2-3.1.4-py3-none-any.whl.metadata (2.6 kB)
+15:06:46 #10 1.142 Collecting gunicorn==22.0.0 (from -r requirements.txt (line 4))
+15:06:46 #10 1.151   Downloading gunicorn-22.0.0-py3-none-any.whl.metadata (4.4 kB)
+15:06:46 #10 1.182 Collecting PyYAML==6.0.2 (from -r requirements.txt (line 5))
+15:06:46 #10 1.191   Downloading PyYAML-6.0.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.1 kB)
+15:06:46 #10 1.210 Collecting requests==2.31.0 (from -r requirements.txt (line 6))
+15:06:46 #10 1.220   Downloading requests-2.31.0-py3-none-any.whl.metadata (4.6 kB)
+15:06:46 #10 1.238 Collecting itsdangerous>=2.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+15:06:46 #10 1.247   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+15:06:47 #10 1.262 Collecting click>=8.1.3 (from Flask==3.0.3->-r requirements.txt (line 1))
+15:06:47 #10 1.271   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+15:06:47 #10 1.281 Collecting blinker>=1.6.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+15:06:47 #10 1.289   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+15:06:47 #10 1.324 Collecting MarkupSafe>=2.1.1 (from Werkzeug==3.0.3->-r requirements.txt (line 2))
+15:06:47 #10 1.333   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+15:06:47 #10 1.348 Collecting packaging (from gunicorn==22.0.0->-r requirements.txt (line 4))
+15:06:47 #10 1.368   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+15:06:47 #10 1.467 Collecting charset-normalizer<4,>=2 (from requests==2.31.0->-r requirements.txt (line 6))
+15:06:47 #10 1.476   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+15:06:47 #10 1.498 Collecting idna<4,>=2.5 (from requests==2.31.0->-r requirements.txt (line 6))
+15:06:47 #10 1.507   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+15:06:47 #10 1.528 Collecting urllib3<3,>=1.21.1 (from requests==2.31.0->-r requirements.txt (line 6))
+15:06:47 #10 1.538   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+15:06:47 #10 1.555 Collecting certifi>=2017.4.17 (from requests==2.31.0->-r requirements.txt (line 6))
+15:06:47 #10 1.563   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+15:06:47 #10 1.576 Downloading flask-3.0.3-py3-none-any.whl (101 kB)
+15:06:47 #10 1.591 Downloading werkzeug-3.0.3-py3-none-any.whl (227 kB)
+15:06:47 #10 1.608 Downloading jinja2-3.1.4-py3-none-any.whl (133 kB)
+15:06:47 #10 1.618 Downloading gunicorn-22.0.0-py3-none-any.whl (84 kB)
+15:06:47 #10 1.627 Downloading PyYAML-6.0.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (767 kB)
+15:06:47 #10 1.637    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 767.5/767.5 kB 63.2 MB/s eta 0:00:00
+15:06:47 #10 1.648 Downloading requests-2.31.0-py3-none-any.whl (62 kB)
+15:06:47 #10 1.658 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+15:06:47 #10 1.667 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+15:06:47 #10 1.681 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+15:06:47 #10 1.692 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+15:06:47 #10 1.701 Downloading idna-3.20-py3-none-any.whl (69 kB)
+15:06:47 #10 1.711 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+15:06:47 #10 1.720 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+15:06:47 #10 1.729 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+15:06:47 #10 1.739 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+15:06:47 #10 1.762 Installing collected packages: urllib3, PyYAML, packaging, MarkupSafe, itsdangerous, idna, click, charset-normalizer, certifi, blinker, Werkzeug, requests, Jinja2, gunicorn, Flask
+15:06:48 #10 2.273 Successfully installed Flask-3.0.3 Jinja2-3.1.4 MarkupSafe-3.0.4 PyYAML-6.0.2 Werkzeug-3.0.3 blinker-1.9.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 gunicorn-22.0.0 idna-3.20 itsdangerous-2.2.0 packaging-26.4 requests-2.31.0 urllib3-2.8.0
+15:06:48 #10 2.274 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+15:06:48 #10 2.335
+15:06:48 #10 2.335 [notice] A new release of pip is available: 25.0.1 -> 26.3
+15:06:48 #10 2.335 [notice] To update, run: pip install --upgrade pip
+15:06:48 #10 DONE 2.4s
+15:06:48
+15:06:48 #11 [stage-1 3/6] COPY --from=build /install /usr/local
+15:06:48 #11 DONE 0.0s
+15:06:48
+15:06:48 #12 [stage-1 4/6] WORKDIR /app
+15:06:48 #12 DONE 0.0s
+15:06:48
+15:06:48 #13 [stage-1 5/6] COPY app ./app
+15:06:48 #13 DONE 0.0s
+15:06:48
+15:06:48 #14 [stage-1 6/6] COPY wsgi.py .
+15:06:48 #14 DONE 0.0s
+15:06:48
+15:06:48 #15 exporting to image
+15:06:48 #15 exporting layers 0.1s done
+15:06:48 #15 writing image sha256:32e6ea320c674147caa9f8e456ba51b65ae6c7a425ed3506b8ca8203199941e7 done
+15:06:48 #15 naming to docker.io/library/vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097 done
+15:06:48 #15 DONE 0.1s
+15:06:48 ##[group]Run aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+15:06:48 with:
+15:06:48   version: v0.76.2
+15:06:48   scan-type: image
+15:06:48   image-ref: vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:06:48   scanners: vuln
+15:06:48   severity: HIGH,CRITICAL
+15:06:48   ignore-unfixed: true
+15:06:48   exit-code: 1
+15:06:48   scan-ref: .
+15:06:48   vuln-type: os,library
+15:06:48   format: table
+15:06:48   cache-dir: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:06:48   list-all-pkgs: false
+15:06:48   cache: true
+15:06:48   skip-setup-trivy: false
+15:06:48   token-setup-trivy: ***
+15:06:48 ##[endgroup]
+15:06:48 ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy]
+15:06:48 ##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+15:06:48 with:
+15:06:48   version: v0.76.2
+15:06:48   cache: true
+15:06:48   token: ***
+15:06:48   path: $HOME/.local/bin
+15:06:48   github-server-url: https://github.com
+15:06:48 ##[endgroup]
+15:06:48 ##[start-action display=Binary dir;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir]
+15:06:48 ##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+15:06:48 echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+15:06:48 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:48 ##[endgroup]
+15:06:48 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=10]
+15:06:48 ##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run]
+15:06:48 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:48 ##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache]
+15:06:48 ##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+15:06:48 with:
+15:06:48   path: /home/runner/.local/bin/trivy-bin
+15:06:48   key: trivy-binary-v0.76.2-Linux-X64
+15:06:48   enableCrossOsArchive: false
+15:06:48   fail-on-cache-miss: false
+15:06:48   lookup-only: false
+15:06:48 ##[endgroup]
+15:06:48 Cache hit for: trivy-binary-v0.76.2-Linux-X64
+15:06:50 Received 0 of 48201617 (0.0%), 0.0 MBs/sec
+15:06:51 Received 44007313 of 48201617 (91.3%), 21.0 MBs/sec
+15:06:51 Received 48201617 of 48201617 (100.0%), 21.5 MBs/sec
+15:06:51 Cache Size: ~46 MB (48201617 B)
+15:06:51 [command]/usr/bin/tar -xf /home/runner/work/_temp/d735500e-8ff2-48d2-a989-103996beb8e0/cache.tzst -P -C /home/runner/work/VinciTasks/VinciTasks --use-compress-program unzstd
+15:06:51 Cache restored successfully
+15:06:51 Cache restored from key: trivy-binary-v0.76.2-Linux-X64
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=3484]
+15:06:51 ##[start-action display=Checkout install script;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout]
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:51 ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2]
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:51 ##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3]
+15:06:51 ##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+15:06:51 echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+15:06:51 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:51 ##[endgroup]
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=8]
+15:06:51 ##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache]
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=3518]
+15:06:51 ##[start-action display=Get current date;id=__aquasecurity_trivy-action.date]
+15:06:51 ##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+15:06:51 echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+15:06:51 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:51 ##[endgroup]
+15:06:51 ##[end-action id=__aquasecurity_trivy-action.date;outcome=success;conclusion=success;duration_ms=8]
+15:06:51 ##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action.__actions_cache]
+15:06:51 ##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+15:06:51 with:
+15:06:51   path: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:06:51   key: cache-trivy-2026-12-02
+15:06:51   restore-keys: cache-trivy-
+15:06:51   enableCrossOsArchive: false
+15:06:51   fail-on-cache-miss: false
+15:06:51   lookup-only: false
+15:06:51   save-always: false
+15:06:51 ##[endgroup]
+15:06:52 Cache not found for input keys: cache-trivy-2026-12-02, cache-trivy-
+15:06:52 ##[end-action id=__aquasecurity_trivy-action.__actions_cache;outcome=success;conclusion=success;duration_ms=350]
+15:06:52 ##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action.__run]
+15:06:52 ##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+15:06:52 echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+15:06:52 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:52 env:
+15:06:52   GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/ed142fd0673e97e23eac54620cfb913e5ce36c25
+15:06:52 ##[endgroup]
+15:06:52 ##[end-action id=__aquasecurity_trivy-action.__run;outcome=success;conclusion=success;duration_ms=8]
+15:06:52 ##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action.__run_2]
+15:06:52 ##[group]Run rm -f trivy_envs.txt
+15:06:52 rm -f trivy_envs.txt
+15:06:52 touch trivy_envs.txt
+15:06:52 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:52 ##[endgroup]
+15:06:52 ##[end-action id=__aquasecurity_trivy-action.__run_2;outcome=success;conclusion=success;duration_ms=20]
+15:06:52 ##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action.__run_3]
+15:06:52 ##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+15:06:52 # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+15:06:52 # This limitation affects how we handle default values and empty inputs.
+15:06:52 # For more information, see: https://github.com/actions/runner/issues/924
+15:06:52 
+15:06:52 # The following logic implements the configuration priority described in the README:
+15:06:52 #
+15:06:52 # Inputs
+15:06:52 # Environment Variables
+15:06:52 # Config File
+15:06:52 # Defaults
+15:06:52 #
+15:06:52 # As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input
+15:06:52 # if the caller doesn't provide them, thus if the input matches the default we don't set it as we
+15:06:52 # can't tell the difference.  Plus if we did set it when it was the default value then it could potentially
+15:06:52 # override an external environment variable, or something in the callers configuration file, which then wouldn't
+15:06:52 # match the configuration priority that is documented.
+15:06:52 set_env_var_if_provided() {
+15:06:52   local var_name="$1"
+15:06:52   local input_value="$2"
+15:06:52   local default_value="$3"
+15:06:52 
+15:06:52   if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then
+15:06:52     # If action was provided with explicit input by the caller set that
+15:06:52     # Use printf %q to safely escape special characters and prevent command injection
+15:06:52     printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt
+15:06:52   fi
+15:06:52 }
+15:06:52 
+15:06:52 # Set environment variables, handling those with default values
+15:06:52 # cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables
+15:06:52 set_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""
+15:06:52 set_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""
+15:06:52 set_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"
+15:06:52 set_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"
+15:06:52 set_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+15:06:52 set_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"
+15:06:52 set_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""
+15:06:52 set_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""
+15:06:52 set_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""
+15:06:52 set_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""
+15:06:52 set_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""
+15:06:52 set_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""
+15:06:52 set_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""
+15:06:52 set_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"
+15:06:52 set_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""
+15:06:52 set_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""
+15:06:52 set_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""
+15:06:52 set_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""
+15:06:52 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:52 env:
+15:06:52   INPUT_INPUT:
+15:06:52   INPUT_EXIT_CODE: 1
+15:06:52   INPUT_IGNORE_UNFIXED: true
+15:06:52   INPUT_VULN_TYPE: os,library
+15:06:52   INPUT_SEVERITY: HIGH,CRITICAL
+15:06:52   INPUT_FORMAT: table
+15:06:52   INPUT_TEMPLATE:
+15:06:52   INPUT_OUTPUT:
+15:06:52   INPUT_SKIP_DIRS:
+15:06:52   INPUT_SKIP_FILES:
+15:06:52   INPUT_TIMEOUT:
+15:06:52   INPUT_IGNORE_POLICY:
+15:06:52   INPUT_HIDE_PROGRESS:
+15:06:52   INPUT_LIST_ALL_PKGS: false
+15:06:52   INPUT_SCANNERS: vuln
+15:06:52   INPUT_TRIVY_CONFIG:
+15:06:52   INPUT_TF_VARS:
+15:06:52   INPUT_DOCKER_HOST:
+15:06:52 ##[endgroup]
+15:06:52 ##[end-action id=__aquasecurity_trivy-action.__run_3;outcome=success;conclusion=success;duration_ms=8]
+15:06:52 ##[start-action display=Run Trivy;id=__aquasecurity_trivy-action.__run_4]
+15:06:52 ##[group]Run entrypoint.sh
+15:06:52 entrypoint.sh
+15:06:52 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:52 env:
+15:06:52   INPUT_SCAN_TYPE: image
+15:06:52   INPUT_IMAGE_REF: vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:06:52   INPUT_SCAN_REF: .
+15:06:52   INPUT_TRIVYIGNORES:
+15:06:52   INPUT_GITHUB_PAT:
+15:06:52   INPUT_LIMIT_SEVERITIES_FOR_SARIF:
+15:06:52   TRIVY_CACHE_DIR: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:06:52 ##[endgroup]
+15:06:52 Running Trivy with options: trivy image vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:06:52 2026-12-02T15:06:52Z	INFO	[vulndb] Need to update DB
+15:06:52 2026-12-02T15:06:52Z	INFO	[vulndb] Downloading vulnerability DB...
+15:06:52 2026-12-02T15:06:52Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+15:06:56 32.00 MiB / 140.81 MiB [------------->______________________________________________] 22.73% ? p/s ?93.84 MiB / 140.81 MiB [--------------------------------------->____________________] 66.65% ? p/s ?140.81 MiB / 140.81 MiB [--------------------------------------------------------->] 100.00% ? p/s ?140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 181.43 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 181.43 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 181.43 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 169.72 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 169.72 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 169.72 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 158.77 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 158.77 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 158.77 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 148.53 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 148.53 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 148.53 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 138.95 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [-----------------------------------------------] 100.00% 44.89 MiB p/s 3.3s2026-12-02T15:06:56Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+15:06:56 2026-12-02T15:06:56Z	INFO	[vuln] Vulnerability scanning is enabled
+15:07:05 2026-12-02T15:07:05Z	INFO	[python] Licenses acquired from one or more METADATA files may be subject to additional terms. Use `--debug` flag to see all affected packages.
+15:07:05 2026-12-02T15:07:05Z	INFO	Detected OS	family="debian" version="13.8"
+15:07:05 2026-12-02T15:07:05Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
+15:07:05 2026-12-02T15:07:05Z	INFO	Number of language-specific files	num=1
+15:07:05 2026-12-02T15:07:05Z	INFO	[python-pkg] Detecting vulnerabilities...
+15:07:05 2026-12-02T15:07:05Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+15:07:05
+15:07:05 Report Summary
+15:07:05
+15:07:05 ┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┐
+15:07:05 │                                      Target                                      │    Type    │ Vulnerabilities │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097 (debian 13.8)                │   debian   │        1        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/PyYAML-6.0.2.dist-info/METADATA           │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/blinker-1.9.0.dist-info/METADATA          │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/certifi-2026.11.20.dist-info/METADATA     │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/charset_normalizer-3.5.3.dist-info/METAD- │ python-pkg │        0        │
+15:07:05 │ ATA                                                                              │            │                 │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/click-8.5.1.dist-info/METADATA            │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/flask-3.0.3.dist-info/METADATA            │ python-pkg │        0        │
+15:07:05
+15:07:05 📣 Notices:
+15:07:05   - Version 0.77.0 of Trivy is now available, current version is 0.76.2
+15:07:05
+15:07:05 To suppress version checks, run Trivy scans with the --skip-version-check flag
+15:07:05
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/gunicorn-22.0.0.dist-info/METADATA        │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/idna-3.20.dist-info/METADATA              │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/itsdangerous-2.2.0.dist-info/METADATA     │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/jinja2-3.1.4.dist-info/METADATA           │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/markupsafe-3.0.4.dist-info/METADATA       │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/packaging-26.4.dist-info/METADATA         │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/pip-25.0.1.dist-info/METADATA             │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/requests-2.31.0.dist-info/METADATA        │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/urllib3-2.8.0.dist-info/METADATA          │ python-pkg │        0        │
+15:07:05 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+15:07:05 │ usr/local/lib/python3.12/site-packages/werkzeug-3.0.3.dist-info/METADATA         │ python-pkg │        0        │
+15:07:05 └──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┘
+15:07:05 Legend:
+15:07:05 - '-': Not scanned
+15:07:05 - '0': Clean (no security findings detected)
+15:07:05
+15:07:05
+15:07:05 For OSS Maintainers: VEX Notice
+15:07:05 --------------------------------
+15:07:05 If you're an OSS maintainer and Trivy has detected vulnerabilities in your project that you believe are not actually exploitable, consider issuing a VEX (Vulnerability Exploitability eXchange) statement.
+15:07:05 VEX allows you to communicate the actual status of vulnerabilities in your project, improving security transparency and reducing false positives for your users.
+15:07:05 Learn more and start using VEX: https://trivy.dev/docs/v0.76/guide/supply-chain/vex/repo#publishing-vex-documents
+15:07:05
+15:07:05 To disable this notice, set the TRIVY_DISABLE_VEX_NOTICE environment variable.
+15:07:05
+15:07:05
+15:07:05 vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097 (debian 13.8)
+15:07:05 =================================================================
+15:07:05 Total: 1 (HIGH: 1, CRITICAL: 0)
+15:07:05
+15:07:05 ┌──────────┬─────────────────┬──────────┬────────┬───────────────────┬──────────────────────┬──────────────────────────────────────────────────────────┐
+15:07:05 │ Library  │  Vulnerability  │ Severity │ Status │ Installed Version │    Fixed Version     │                          Title                           │
+15:07:05 ├──────────┼─────────────────┼──────────┼────────┼───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────┤
+15:07:05 │ libzstd1 │ CVE-2026-124851 │ HIGH     │ fixed  │ 1.5.7+dfsg-1      │ 1.5.7+dfsg-1+deb13u1 │ zstd: Zstandard Information Disclosure via Uninitialized │
+15:07:05 │          │                 │          │        │                   │                      │ Buffer                                                   │
+15:07:05 │          │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124851              │
+15:07:05 └──────────┴─────────────────┴──────────┴────────┴───────────────────┴──────────────────────┴──────────────────────────────────────────────────────────┘
+15:07:05 ##[error]Process completed with exit code 1.
+15:07:05 ##[end-action id=__aquasecurity_trivy-action.__run_4;outcome=failure;conclusion=failure;duration_ms=13002]
+15:07:05 ##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action.__run_5]
+15:07:05 ##[group]Run rm -f trivy_envs.txt
+15:07:05 rm -f trivy_envs.txt
+15:07:05 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:05 ##[endgroup]
+15:07:05 ##[end-action id=__aquasecurity_trivy-action.__run_5;outcome=success;conclusion=success;duration_ms=8]
+15:07:05 ##[group]Run aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+15:07:05 with:
+15:07:05   version: v0.76.2
+15:07:05   scan-type: image
+15:07:05   image-ref: vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:07:05   format: cyclonedx
+15:07:05   output: sbom.cdx.json
+15:07:05   severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+15:07:05   ignore-unfixed: false
+15:07:05   exit-code: 0
+15:07:05   scan-ref: .
+15:07:05   vuln-type: os,library
+15:07:05   cache-dir: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:07:05   list-all-pkgs: false
+15:07:05   cache: true
+15:07:05   skip-setup-trivy: false
+15:07:05   token-setup-trivy: ***
+15:07:05 ##[endgroup]
+15:07:05 ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy]
+15:07:05 ##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+15:07:05 with:
+15:07:05   version: v0.76.2
+15:07:05   cache: true
+15:07:05   token: ***
+15:07:05   path: $HOME/.local/bin
+15:07:05   github-server-url: https://github.com
+15:07:05 ##[endgroup]
+15:07:05 ##[start-action display=Binary dir;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.binary-dir]
+15:07:05 ##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+15:07:05 echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+15:07:05 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:05 ##[endgroup]
+15:07:05 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=6]
+15:07:05 ##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run]
+15:07:05 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:07:05 ##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.cache]
+15:07:05 ##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+15:07:05 with:
+15:07:05   path: /home/runner/.local/bin/trivy-bin
+15:07:05   key: trivy-binary-v0.76.2-Linux-X64
+15:07:05   enableCrossOsArchive: false
+15:07:05   fail-on-cache-miss: false
+15:07:05   lookup-only: false
+15:07:05 ##[endgroup]
+15:07:05 Cache hit for: trivy-binary-v0.76.2-Linux-X64
+15:07:07 Received 0 of 48201617 (0.0%), 0.0 MBs/sec
+15:07:07 Received 48201617 of 48201617 (100.0%), 28.1 MBs/sec
+15:07:07 Cache Size: ~46 MB (48201617 B)
+15:07:07 [command]/usr/bin/tar -xf /home/runner/work/_temp/6847ea4c-a76f-4aeb-8417-9681177f25fa/cache.tzst -P -C /home/runner/work/VinciTasks/VinciTasks --use-compress-program unzstd
+15:07:07 Cache restored successfully
+15:07:07 Cache restored from key: trivy-binary-v0.76.2-Linux-X64
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=2575]
+15:07:07 ##[start-action display=Checkout install script;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_checkout]
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:07:07 ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_2]
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:07:07 ##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_3]
+15:07:07 ##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+15:07:07 echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+15:07:07 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:07 ##[endgroup]
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=8]
+15:07:07 ##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_cache]
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=2600]
+15:07:07 ##[start-action display=Get current date;id=__aquasecurity_trivy-action_2.date]
+15:07:07 ##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+15:07:07 echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+15:07:07 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:07 ##[endgroup]
+15:07:07 ##[end-action id=__aquasecurity_trivy-action_2.date;outcome=success;conclusion=success;duration_ms=7]
+15:07:07 ##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action_2.__actions_cache]
+15:07:07 ##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+15:07:07 with:
+15:07:07   path: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:07:07   key: cache-trivy-2026-12-02
+15:07:07   restore-keys: cache-trivy-
+15:07:07   enableCrossOsArchive: false
+15:07:07   fail-on-cache-miss: false
+15:07:07   lookup-only: false
+15:07:07   save-always: false
+15:07:07 ##[endgroup]
+15:07:08 Cache not found for input keys: cache-trivy-2026-12-02, cache-trivy-
+15:07:08 ##[end-action id=__aquasecurity_trivy-action_2.__actions_cache;outcome=success;conclusion=success;duration_ms=354]
+15:07:08 ##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action_2.__run]
+15:07:08 ##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+15:07:08 echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+15:07:08 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:08 env:
+15:07:08   GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/ed142fd0673e97e23eac54620cfb913e5ce36c25
+15:07:08 ##[endgroup]
+15:07:08 ##[end-action id=__aquasecurity_trivy-action_2.__run;outcome=success;conclusion=success;duration_ms=8]
+15:07:08 ##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action_2.__run_2]
+15:07:08 ##[group]Run rm -f trivy_envs.txt
+15:07:08 rm -f trivy_envs.txt
+15:07:08 touch trivy_envs.txt
+15:07:08 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:08 ##[endgroup]
+15:07:08 ##[end-action id=__aquasecurity_trivy-action_2.__run_2;outcome=success;conclusion=success;duration_ms=8]
+15:07:08 ##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action_2.__run_3]
+15:07:08 ##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+15:07:08 # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+15:07:08 # This limitation affects how we handle default values and empty inputs.
+15:07:08 # For more information, see: https://github.com/actions/runner/issues/924
+15:07:08 
+15:07:08 # The following logic implements the configuration priority described in the README:
+15:07:08 #
+15:07:08 # Inputs
+15:07:08 # Environment Variables
+15:07:08 # Config File
+15:07:08 # Defaults
+15:07:08 #
+15:07:08 # As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input
+15:07:08 # if the caller doesn't provide them, thus if the input matches the default we don't set it as we
+15:07:08 # can't tell the difference.  Plus if we did set it when it was the default value then it could potentially
+15:07:08 # override an external environment variable, or something in the callers configuration file, which then wouldn't
+15:07:08 # match the configuration priority that is documented.
+15:07:08 set_env_var_if_provided() {
+15:07:08   local var_name="$1"
+15:07:08   local input_value="$2"
+15:07:08   local default_value="$3"
+15:07:08 
+15:07:08   if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then
+15:07:08     # If action was provided with explicit input by the caller set that
+15:07:08     # Use printf %q to safely escape special characters and prevent command injection
+15:07:08     printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt
+15:07:08   fi
+15:07:08 }
+15:07:08 
+15:07:08 # Set environment variables, handling those with default values
+15:07:08 # cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables
+15:07:08 set_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""
+15:07:08 set_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""
+15:07:08 set_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"
+15:07:08 set_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"
+15:07:08 set_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+15:07:08 set_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"
+15:07:08 set_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""
+15:07:08 set_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""
+15:07:08 set_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""
+15:07:08 set_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""
+15:07:08 set_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""
+15:07:08 set_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""
+15:07:08 set_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""
+15:07:08 set_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"
+15:07:08 set_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""
+15:07:08 set_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""
+15:07:08 set_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""
+15:07:08 set_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""
+15:07:08 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:08 env:
+15:07:08   INPUT_INPUT:
+15:07:08   INPUT_EXIT_CODE: 0
+15:07:08   INPUT_IGNORE_UNFIXED: false
+15:07:08   INPUT_VULN_TYPE: os,library
+15:07:08   INPUT_SEVERITY: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+15:07:08   INPUT_FORMAT: cyclonedx
+15:07:08   INPUT_TEMPLATE:
+15:07:08   INPUT_OUTPUT: sbom.cdx.json
+15:07:08   INPUT_SKIP_DIRS:
+15:07:08   INPUT_SKIP_FILES:
+15:07:08   INPUT_TIMEOUT:
+15:07:08   INPUT_IGNORE_POLICY:
+15:07:08   INPUT_HIDE_PROGRESS:
+15:07:08   INPUT_LIST_ALL_PKGS: false
+15:07:08   INPUT_SCANNERS:
+15:07:08   INPUT_TRIVY_CONFIG:
+15:07:08   INPUT_TF_VARS:
+15:07:08   INPUT_DOCKER_HOST:
+15:07:08 ##[endgroup]
+15:07:08 ##[end-action id=__aquasecurity_trivy-action_2.__run_3;outcome=success;conclusion=success;duration_ms=11]
+15:07:08 ##[start-action display=Run Trivy;id=__aquasecurity_trivy-action_2.__run_4]
+15:07:08 ##[group]Run entrypoint.sh
+15:07:08 entrypoint.sh
+15:07:08 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:08 env:
+15:07:08   INPUT_SCAN_TYPE: image
+15:07:08   INPUT_IMAGE_REF: vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:07:08   INPUT_SCAN_REF: .
+15:07:08   INPUT_TRIVYIGNORES:
+15:07:08   INPUT_GITHUB_PAT:
+15:07:08   INPUT_LIMIT_SEVERITIES_FOR_SARIF:
+15:07:08   TRIVY_CACHE_DIR: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:07:08 ##[endgroup]
+15:07:08 Running Trivy with options: trivy image vincitasks:1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:07:08 2026-12-02T15:07:08Z	INFO	"--format cyclonedx" disables security scanning. Specify "--scanners vuln" explicitly if you want to include vulnerabilities in the "cyclonedx" report.
+15:07:08 2026-12-02T15:07:08Z	INFO	Detected OS	family="debian" version="13.8"
+15:07:08 2026-12-02T15:07:08Z	INFO	Number of language-specific files	num=1
+15:07:08 ##[end-action id=__aquasecurity_trivy-action_2.__run_4;outcome=success;conclusion=success;duration_ms=75]
+15:07:08 ##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action_2.__run_5]
+15:07:08 ##[group]Run rm -f trivy_envs.txt
+15:07:08 rm -f trivy_envs.txt
+15:07:08 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:07:08 ##[endgroup]
+15:07:08 ##[end-action id=__aquasecurity_trivy-action_2.__run_5;outcome=success;conclusion=success;duration_ms=8]
+15:07:08 ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+15:07:08 with:
+15:07:08   name: sbom-1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:07:08   path: sbom.cdx.json
+15:07:08   if-no-files-found: error
+15:07:08   retention-days: 90
+15:07:08   compression-level: 6
+15:07:08   overwrite: false
+15:07:08   include-hidden-files: false
+15:07:08 ##[endgroup]
+15:07:08 (node:2568) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+15:07:08 (Use `node --trace-deprecation ...` to show where the warning was created)
+15:07:08 With the provided path, there will be 1 file uploaded
+15:07:08 Artifact name is valid!
+15:07:08 Root directory input is valid!
+15:07:09 Beginning upload of artifact content to blob storage
+15:07:09 (node:2568) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+15:07:09 Uploaded bytes 11520
+15:07:09 Finished uploading artifact content to blob storage!
+15:07:09 SHA256 digest of uploaded artifact zip is 8c90147d257106474964e2979f40508372f78049fb16f434d8002bbf72849ff5
+15:07:09 Finalizing artifact upload
+15:07:10 Artifact sbom-1dc9eb444ae31a8ce94025bce640e4dc250e7097.zip successfully finalized. Artifact ID 15621565514
+15:07:10 Artifact sbom-1dc9eb444ae31a8ce94025bce640e4dc250e7097 has been successfully uploaded! Final size is 11520 bytes. Artifact ID is 15621565514
+15:07:10 Artifact download URL: https://github.com/adam-benyekkou/VinciTasks/actions/runs/46910511665/artifacts/15621565514
+15:07:10 Post job cleanup.
+15:07:10 ##[start-action display=Restore DB from cache;id=__dc4ac385-85ff-4b79-828d-0a7afa421e3c.__actions_cache]
+15:07:10 ##[end-action id=__dc4ac385-85ff-4b79-828d-0a7afa421e3c.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:07:10 ##[start-action display=Install Trivy;id=__dc4ac385-85ff-4b79-828d-0a7afa421e3c.__aquasecurity_setup-trivy]
+15:07:10 Post job cleanup.
+15:07:10 ##[end-action id=__dc4ac385-85ff-4b79-828d-0a7afa421e3c.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=5]
+15:07:10 Post job cleanup.
+15:07:10 ##[start-action display=Restore DB from cache;id=__fd60972f-c6a1-4450-92d9-4231b8297186.__actions_cache]
+15:07:10 ##[end-action id=__fd60972f-c6a1-4450-92d9-4231b8297186.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:07:10 ##[start-action display=Install Trivy;id=__fd60972f-c6a1-4450-92d9-4231b8297186.__aquasecurity_setup-trivy]
+15:07:10 Post job cleanup.
+15:07:10 ##[end-action id=__fd60972f-c6a1-4450-92d9-4231b8297186.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=5]
+15:07:10 Post job cleanup.
+15:07:10 [command]/usr/bin/git version
+15:07:10 git version 2.56.1
+15:07:10 Temporarily overriding HOME='/home/runner/work/_temp/b06dbded-e441-41ab-beb3-1ada6c667a64' before making global git config changes
+15:07:10 Adding repository directory to the temporary git global config as a safe directory
+15:07:10 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/VinciTasks/VinciTasks
+15:07:10 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:07:10 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:07:10 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:07:10 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:07:10 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:07:10 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:07:10 Cleaning up orphan processes
+15:07:10 ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,264 @@
+15:06:25 Current runner version: '2.338.2'
+15:06:25 ##[group]Runner Image Provisioner
+15:06:25 Hosted Compute Agent
+15:06:25 Version: 20261111.635
+15:06:25 Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+15:06:25 Build Date: 2026-11-11T01:49:01Z
+15:06:25 Worker ID: {21234372-1a15-4694-85c2-0ca2dab52d29}
+15:06:25 Region: us-west-2
+15:06:25 Cloud: AWS
+15:06:25 ##[endgroup]
+15:06:25 ##[group]Operating System
+15:06:25 Ubuntu
+15:06:25 24.04.5
+15:06:25 LTS
+15:06:25 ##[endgroup]
+15:06:25 ##[group]Runner Image
+15:06:25 Image: ubuntu-24.04
+15:06:25 Version: 20261129.29.1
+15:06:25 Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+15:06:25 Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+15:06:25 ##[endgroup]
+15:06:25 ##[group]GITHUB_TOKEN Permissions
+15:06:25 Contents: read
+15:06:25 Metadata: read
+15:06:25 ##[endgroup]
+15:06:25 Secret source: Actions
+15:06:25 Cache mode: write
+15:06:25 Prepare workflow directory
+15:06:25 Prepare all required actions
+15:06:25 Getting action download info
+15:06:25 Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+15:06:27 Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+15:06:27 Complete job name: bandit
+15:06:27 ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+15:06:27 with:
+15:06:27   persist-credentials: false
+15:06:27   repository: adam-benyekkou/VinciTasks
+15:06:27   token: ***
+15:06:27   ssh-strict: true
+15:06:27   ssh-user: git
+15:06:27   clean: true
+15:06:27   sparse-checkout-cone-mode: true
+15:06:27   fetch-depth: 1
+15:06:27   fetch-tags: false
+15:06:27   show-progress: true
+15:06:27   lfs: false
+15:06:27   submodules: false
+15:06:27   set-safe-directory: true
+15:06:27   allow-unsafe-pr-checkout: false
+15:06:27 ##[endgroup]
+15:06:30 Syncing repository: adam-benyekkou/VinciTasks
+15:06:30 ##[group]Getting Git version info
+15:06:30 Working directory is '/home/runner/work/VinciTasks/VinciTasks'
+15:06:30 [command]/usr/bin/git version
+15:06:31 git version 2.56.1
+15:06:31 ##[endgroup]
+15:06:31 Temporarily overriding HOME='/home/runner/work/_temp/b22e7695-0342-4d43-946f-5b06c277741a' before making global git config changes
+15:06:31 Adding repository directory to the temporary git global config as a safe directory
+15:06:31 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/VinciTasks/VinciTasks
+15:06:31 Deleting the contents of '/home/runner/work/VinciTasks/VinciTasks'
+15:06:31 ##[group]Initializing the repository
+15:06:31 [command]/usr/bin/git init /home/runner/work/VinciTasks/VinciTasks
+15:06:31 hint: Using 'master' as the name for the initial branch. This default branch name
+15:06:31 hint: will change to "main" in Git 3.0. To configure the initial branch name
+15:06:31 hint: to use in all of your new repositories, which will suppress this warning,
+15:06:31 hint: call:
+15:06:31 hint:
+15:06:31 hint: 	git config --global init.defaultBranch <name>
+15:06:31 hint:
+15:06:31 hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+15:06:31 hint: 'development'. The just-created branch can be renamed via this command:
+15:06:31 hint:
+15:06:31 hint: 	git branch -m <name>
+15:06:31 hint:
+15:06:31 hint: Disable this message with "git config set advice.defaultBranchName false"
+15:06:31 Initialized empty Git repository in /home/runner/work/VinciTasks/VinciTasks/.git/
+15:06:31 [command]/usr/bin/git remote add origin https://github.com/adam-benyekkou/VinciTasks
+15:06:31 ##[endgroup]
+15:06:31 ##[group]Disabling automatic garbage collection
+15:06:31 [command]/usr/bin/git config --local gc.auto 0
+15:06:31 ##[endgroup]
+15:06:31 ##[group]Setting up auth
+15:06:31 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:31 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:31 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:31 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:31 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:31 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:31 [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+15:06:31 ##[endgroup]
+15:06:31 ##[group]Fetching the repository
+15:06:31 [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1dc9eb444ae31a8ce94025bce640e4dc250e7097:refs/remotes/pull/45/merge
+15:06:32 From https://github.com/adam-benyekkou/VinciTasks
+15:06:32  * [new ref]         1dc9eb444ae31a8ce94025bce640e4dc250e7097 -> pull/45/merge
+15:06:32 ##[endgroup]
+15:06:32 ##[group]Determining the checkout info
+15:06:32 ##[endgroup]
+15:06:32 [command]/usr/bin/git sparse-checkout disable
+15:06:32 [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+15:06:32 ##[group]Checking out the ref
+15:06:32 [command]/usr/bin/git checkout --progress --force refs/remotes/pull/45/merge
+15:06:32 Note: switching to 'refs/remotes/pull/45/merge'.
+15:06:32
+15:06:32 You are in 'detached HEAD' state. You can look around, make experimental
+15:06:32 changes and commit them, and you can discard any commits you make in this
+15:06:32 state without impacting any branches by switching back to a branch.
+15:06:32
+15:06:32 If you want to create a new branch to retain commits you create, you may
+15:06:32 do so (now or later) by using -c with the switch command. Example:
+15:06:32
+15:06:32   git switch -c <new-branch-name>
+15:06:32
+15:06:32 Or undo this operation with:
+15:06:32
+15:06:32   git switch -
+15:06:32
+15:06:32 Turn off this advice by setting config variable advice.detachedHead to false
+15:06:32
+15:06:32 HEAD is now at 1dc9eb4 Merge 99215413282e81f5aa72caaee19f834abb474562 into e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1
+15:06:32 ##[endgroup]
+15:06:32 [command]/usr/bin/git log -1 --format=%H
+15:06:32 1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:06:32 ##[group]Removing auth
+15:06:32 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:32 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:32 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:32 http.https://github.com/.extraheader
+15:06:32 [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+15:06:32 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:32 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:32 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:32 ##[endgroup]
+15:06:32 ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+15:06:32 with:
+15:06:32   python-version: 3.12
+15:06:32   check-latest: false
+15:06:32   token: ***
+15:06:32   update-environment: true
+15:06:32   allow-prereleases: false
+15:06:32   freethreaded: false
+15:06:32 ##[endgroup]
+15:06:32 ##[group]Installed versions
+15:06:32 (node:2228) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+15:06:32 (Use `node --trace-deprecation ...` to show where the warning was created)
+15:06:32 Successfully set up CPython (3.12.16)
+15:06:32 ##[endgroup]
+15:06:32 ##[group]Run pip install bandit==1.9.4
+15:06:32 pip install bandit==1.9.4
+15:06:33 shell: /usr/bin/bash -e {0}
+15:06:33 env:
+15:06:33   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:33   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:33   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:33   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:33   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:33   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:33 ##[endgroup]
+15:06:38 Collecting bandit==1.9.4
+15:06:38   Downloading bandit-1.9.4-py3-none-any.whl.metadata (7.1 kB)
+15:06:38 Collecting PyYAML>=5.3.1 (from bandit==1.9.4)
+15:06:38   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+15:06:38 Collecting stevedore>=1.20.0 (from bandit==1.9.4)
+15:06:38   Downloading stevedore-5.10.0-py3-none-any.whl.metadata (2.3 kB)
+15:06:38 Collecting rich (from bandit==1.9.4)
+15:06:38   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+15:06:38 Collecting markdown-it-py>=2.2.0 (from rich->bandit==1.9.4)
+15:06:38   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+15:06:38 Collecting pygments<3.0.0,>=2.13.0 (from rich->bandit==1.9.4)
+15:06:38   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+15:06:38 Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich->bandit==1.9.4)
+15:06:38   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+15:06:38 Downloading bandit-1.9.4-py3-none-any.whl (134 kB)
+15:06:38 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+15:06:38    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 58.2 MB/s  0:00:00
+15:06:38 Downloading stevedore-5.10.0-py3-none-any.whl (56 kB)
+15:06:38 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+15:06:38 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+15:06:38    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 139.7 MB/s  0:00:00
+15:06:38 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+15:06:38 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+15:06:38 Installing collected packages: stevedore, PyYAML, pygments, mdurl, markdown-it-py, rich, bandit
+15:06:39
+15:06:39 Successfully installed PyYAML-6.0.4 bandit-1.9.4 markdown-it-py-4.3.0 mdurl-0.1.2 pygments-2.21.0 rich-15.0.0 stevedore-5.10.0
+15:06:39 ##[group]Run bandit -r app wsgi.py --severity-level medium
+15:06:39 bandit -r app wsgi.py --severity-level medium
+15:06:39 shell: /usr/bin/bash -e {0}
+15:06:39 env:
+15:06:39   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:39   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:39   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:39   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:39   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:39   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:39 ##[endgroup]
+15:06:39 [main]	INFO	profile include tests: None
+15:06:39 [main]	INFO	profile exclude tests: None
+15:06:39 [main]	INFO	cli include tests: None
+15:06:39 [main]	INFO	cli exclude tests: None
+15:06:39 [main]	INFO	running on Python 3.12.16
+15:06:40 Run started:2026-12-02 15:06:40.002354+00:00
+15:06:40
+15:06:40 Test results:
+15:06:40 >> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+15:06:40    Severity: Medium   Confidence: Medium
+15:06:40    CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+15:06:40    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+15:06:40    Location: ./wsgi.py:6:17
+15:06:40 5	if __name__ == "__main__":
+15:06:40 6	    app.run(host="0.0.0.0", port=8000, debug=True)
+15:06:40
+15:06:40 --------------------------------------------------
+15:06:40 >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+15:06:40    Severity: Medium   Confidence: Low
+15:06:40    CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+15:06:40    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+15:06:40    Location: app/routes.py:76:12
+15:06:40 75	    # Recherche rapide (à revoir)
+15:06:40 76	    query = "SELECT * FROM tasks WHERE title LIKE '%" + q + "%'"
+15:06:40 77	    rows = get_db().execute(query).fetchall()
+15:06:40
+15:06:40 --------------------------------------------------
+15:06:40 >> Issue: [B506:yaml_load] Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().
+15:06:40    Severity: Medium   Confidence: High
+15:06:40    CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+15:06:40    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b506_yaml_load.html
+15:06:40    Location: app/routes.py:84:11
+15:06:40 83	    """Importe une liste de tâches au format YAML."""
+15:06:40 84	    data = yaml.load(request.get_data(as_text=True), Loader=yaml.Loader)
+15:06:40 85	    db = get_db()
+15:06:40
+15:06:40 --------------------------------------------------
+15:06:40
+15:06:40 Code scanned:
+15:06:40 	Total lines of code: 121
+15:06:40 	Total lines skipped (#nosec): 0
+15:06:40 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+15:06:40
+15:06:40 Run metrics:
+15:06:40 	Total issues (by severity):
+15:06:40 		Undefined: 0
+15:06:40 		Low: 0
+15:06:40 		Medium: 3
+15:06:40 		High: 0
+15:06:40 	Total issues (by confidence):
+15:06:40 		Undefined: 0
+15:06:40 		Low: 1
+15:06:40 		Medium: 1
+15:06:40 		High: 1
+15:06:40 Files skipped (0):
+15:06:40 ##[error]Process completed with exit code 1.
+15:06:40 Post job cleanup.
+15:06:40 [command]/usr/bin/git version
+15:06:40 git version 2.56.1
+15:06:40 Temporarily overriding HOME='/home/runner/work/_temp/1bd8a03b-4e14-4faa-a590-11c03b5512f2' before making global git config changes
+15:06:40 Adding repository directory to the temporary git global config as a safe directory
+15:06:40 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/VinciTasks/VinciTasks
+15:06:40 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:40 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:40 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:40 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:40 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:40 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:40 Cleaning up orphan processes
+15:06:40 ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
