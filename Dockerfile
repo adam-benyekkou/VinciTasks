@@ -1,12 +1,12 @@
 # ---- Étape build : installe les dépendances dans /install ----
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /src
 # requirements.txt d'abord : cette couche reste en cache tant que les dépendances ne changent pas
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---- Étape finale : uniquement le résultat de l'installation + le code ----
-FROM python:3.12-slim
+FROM python:3.15-slim
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION} \
     VINCITASKS_DB=/tmp/vincitasks.db \
