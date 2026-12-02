@@ -171,7 +171,7 @@ Vérification (`docker buildx imagetools inspect`) : les deux tags renvoient le 
 
 - **Versionnement automatique** : remplacé par release-please, qui ouvre une PR de release et crée le tag à sa fusion (voir la section suivante).
 
-Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest.
+Limite : les images de base du `Dockerfile` (`python:3.12-slim`) restent référencées par tag, pas par digest (levé au TP 3C).
 
 ### Versionnement par release-please (bonus)
 
@@ -362,7 +362,7 @@ Vérification locale : 9 tests réussis ; image construite et lancée par `deplo
 
 **Le job échoue-t-il après le retrait des secrets ?** En lecture complète de l'historique, oui : retirer une valeur crée un nouveau commit mais ne modifie pas les anciens, et `gitleaks git` lit tous les commits (exit 1 avant `.gitleaksignore`, 0 après). En revanche, `gitleaks-action` ne lit sur `push` et `pull_request` que les commits de l'événement (`--log-opts=… base^..head`) : ces runs peuvent être verts alors que l'historique contient encore le secret. `security.yml` ajoute donc `schedule` et `workflow_dispatch`, qui analysent tout l'historique.
 
-Autres limites de l'action v2.3.9 : sur une PR, la liste des commits n'est pas paginée (au-delà de 30, les suivants ne sont pas lus) ; sur le push d'un commit de fusion, `--no-merges --first-parent` peut sauter les commits de la branche. Seul le scan complet les rattrape, après coup. Le check `Secrets (gitleaks)` n'est pas encore requis par le ruleset `main` : un échec ne bloque pas la fusion.
+Autres limites de l'action v2.3.9 : sur une PR, la liste des commits n'est pas paginée (au-delà de 30, les suivants ne sont pas lus) ; sur le push d'un commit de fusion, `--no-merges --first-parent` peut sauter les commits de la branche. Seul le scan complet les rattrape, après coup. À l'étape 4, le check `Secrets (gitleaks)` n'était pas requis par le ruleset `main` ; il l'est depuis le TP 3B.
 
 `.gitleaksignore` contient deux empreintes commentées et datées : le secret fictif révoqué et le faux positif.
 
@@ -407,11 +407,11 @@ Contrôle : `actionlint` 1.7.7, exit 0.
 | La clé de stockage retirée du code reste dans l'historique d'un dépôt public. La révocation est simulée. | R1, R8 | Dérogation RSSI (30 jours au plus), non obtenue, ou purge planifiée. |
 | `SECRET_KEY` et l'identifiant de clé restent aussi dans l'historique, sans détection par gitleaks, donc sans empreinte dans `.gitleaksignore`. | R1, R8 | Les couvrir par la même révocation et la même dérogation. |
 | `Secrets (gitleaks)` est requis sur `main` depuis le TP 3B (étape 8). | R4 | Clos. |
-| Sur PR et push, l'action ne lit pas tout l'historique. Au TP 3C, une étape ajoutée au job relit tout l'historique à chaque exécution. | R1 | Clos. |
+| Sur PR et push, l'action ne lit pas tout l'historique. Au TP 3C, une étape ajoutée au job relit tout l'historique à chaque exécution. | R1 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
 | `gitleaks dir` signale encore le faux positif de `RAPPORT.md` : l'empreinte ignorée ne vaut que pour le scan de l'historique. | | Accepté ; `gitleaks git` sort en 0. |
-| Injection SQL et `yaml.load` non sûr dans `app/routes.py` : corrigés au TP 3C. | R4 | Clos. |
-| `wsgi.py` : `debug=True` et écoute sur `0.0.0.0` : corrigés au TP 3C. | R4 | Clos. |
-| Contrôle bandit automatisé ajouté au TP 3B ; le code corrigé au TP 3C le passe. | R4 | Clos. |
+| Injection SQL et `yaml.load` non sûr dans `app/routes.py` : corrigés au TP 3C. | R4 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
+| `wsgi.py` : `debug=True` et écoute sur `0.0.0.0` : corrigés au TP 3C. | R4 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
+| Contrôle bandit automatisé ajouté au TP 3B ; le code corrigé au TP 3C le passe. | R4 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
 | La revue par une personne distincte n'est pas exigée (dépôt solo). | R2 | Exiger une approbation avec un binôme. |
 | Déploiement avec le secret d'environnement réel vérifié : run CD `46868118012` (commit `e68b0e0`) réussi, `SECRET_KEY: ***` dans le journal de production, `/health` → version `sha-e68b0e0`. Approbation par le compte `adam-benyekkou`, seul relecteur. | R7 | Clos. La séparation auteur/relecteur (R2) reste absente. |
 | Dependabot a ouvert les PR #34 à #44, non fusionnées. | | Montées de sécurité reprises à la main au TP 3C ; les autres restent à évaluer. |
@@ -520,7 +520,7 @@ Branche `fix/securite`, partie de `ci/tp3-pipeline-securite`. Les tests de `test
 | Faille | Détectée par | Correction | Test |
 |---|---|---|---|
 | Injection SQL (`/tasks/search`) | bandit B608, Semgrep | Requête paramétrée | `test_search_rejects_sql_injection`, `test_search_accepts_a_quote` |
-| Exécution de code à l'import YAML | bandit B506, Semgrep | `yaml.safe_load`, réponse 400 ; seule une liste (ou un document vide) est acceptée | `test_yaml_import_refuses_python_objects`, `test_yaml_import_refuses_non_list` ; `test_yaml_import_still_accepts_a_list` garde le cas légitime |
+| Exécution de code à l'import YAML | bandit B506, Semgrep | `yaml.safe_load`, réponse 400 ; seule une liste de valeurs simples (ou un document vide) est acceptée ; alias et imbrication refusés ; corps limité à 1 Mio (413) | `test_yaml_import_refuses_python_objects`, `test_yaml_import_refuses_non_list`, `test_yaml_import_answers_400_to_hostile_documents`, `test_yaml_import_limits_the_body_size`, `test_yaml_import_stops_early_on_deep_nesting` ; `test_yaml_import_still_accepts_a_list` garde le cas légitime |
 | Serveur de développement exposé, `debug=True` | bandit B104, Semgrep, lecture | `127.0.0.1`, sans debug (le conteneur utilise gunicorn) | `test_dev_server_is_local_and_without_debug` |
 | Dependabot sans délai | Semgrep | `cooldown: default-days: 7` | `test_dependabot_waits_before_proposing_new_releases` |
 | CVE des dépendances Python | pip-audit | Versions montées (étape 10) | job `sca` |
@@ -530,9 +530,11 @@ Branche `fix/securite`, partie de `ci/tp3-pipeline-securite`. Les tests de `test
 
 ![Tests de sécurité en échec sur l'ancien code](docs/captures/tp3c-tests-echec.png)
 
-**Succès sur le code corrigé** (8 réussites ; suite complète : 17) :
+**Succès sur le code corrigé** (suite complète : 30 réussites) :
 
 ![Tests de sécurité réussis](docs/captures/tp3c-tests-succes.png)
+
+**Après relecture du code**, la première correction YAML restait incomplète : des documents malformés renvoyaient 500, les alias et l'imbrication profonde coûtaient cher. Les tests ajoutés ont d'abord échoué (12 échecs, puis 1 échec de 52,9 s sur l'imbrication profonde), avant de réussir. Sur le conteneur, 1 Mo de `[` est refusé en 0,2 s et un corps de 2 Mo reçoit 413.
 
 Journaux : [échec](docs/preuves/tp3c-tests-echec.log), [succès](docs/preuves/tp3c-tests-succes.log).
 
@@ -555,13 +557,13 @@ L'image de base est épinglée par digest. Le dernier `python:3.12-slim` contena
 
 Aucune vulnérabilité bloquante ne reste sans correctif : `.trivyignore` contient une **exception fictive** (`CVE-2099-00001`) qui montre le format : identifiant, justification, validé par, date de création, expiration `exp:2027-01-01` (30 jours, R8).
 
-Expiration vérifiée avec Trivy 0.76.2 sur `python:3.12-slim`, en ignorant la CVE réelle dans un fichier temporaire : `exp:2027-01-01` → exit 0 ; `exp:2026-12-01` (passée) → exit 1. Un test refuse toute entrée sans date ou expirant à plus de 30 jours.
+Expiration vérifiée avec Trivy 0.76.2 sur `python:3.12-slim`, en ignorant la CVE réelle dans un fichier temporaire : `exp:2027-01-01` → exit 0 ; `exp:2026-12-01` (passée) → exit 1. Un test refuse toute entrée sans date de création ou d'expiration, créée dans le futur, ou expirant plus de 30 jours après sa création. Il ne vérifie ni la justification ni la validation, et n'empêche pas de modifier la date de création : cela relève de la revue.
 
 ### TP 3C : matrice de conformité PSSI (étape 12)
 
 | Règle | Contrôle automatisé | Où dans le pipeline | Preuve produite | Limite ou risque résiduel |
 |---|---|---|---|---|
-| R1 Aucun secret, révocation sous 24 h | gitleaks (historique complet), hook pre-commit, Push Protection. Révocation : **non couverte** | `security.yml` job `Secrets (gitleaks)` ; poste de travail ; GitHub | Journal du job, SARIF, refus du commit | Des valeurs retirées restent dans l'historique ; gitleaks en manque deux ; révocation simulée. Proposition : procédure d'incident avec ticket horodaté, purge ou dérogation. |
+| R1 Aucun secret, révocation sous 24 h | gitleaks (historique complet), hook pre-commit, Push Protection. Révocation : **non couverte** | `security.yml` job `Secrets (gitleaks)` ; poste de travail ; GitHub | Journal de l'étape « historique complet », SARIF de l'action (commits de l'événement sur PR et push), refus du commit | Des valeurs retirées restent dans l'historique ; gitleaks en manque deux ; révocation simulée. Proposition : procédure d'incident avec ticket horodaté, purge ou dérogation. |
 | R2 Revue par un tiers et approbation tracée | Approbation tracée : environnement `production`. Revue par un tiers : **non couverte** | `cd.yml` job `deploy-production` ; ruleset `main` (PR obligatoire, 0 approbation) | Historique des approbations de déploiement | Dépôt solo, auto-approbation. Proposition : second relecteur, 1 approbation requise, `prevent_self_review`. |
 | R3 Pas de HIGH/CRITICAL corrigeable livrée | pip-audit, Trivy `fs` et image | `security.yml` jobs `sca`, `image`, requis sur `main` | Journaux des jobs | Les images déjà publiées ne sont pas rescannées ; `docker-compose.yml` et le rollback peuvent redéployer l'image 1.0.0, antérieure aux corrections. Proposition : scan planifié des images déployées, mise à jour du compose à la prochaine version. |
 | R4 SAST à chaque modification, moyenne ou plus bloquante | bandit (bloquant), Semgrep (rapport) | `security.yml` jobs `bandit`, `sast` | Journal, alertes Code scanning | Semgrep ne bloque pas, bandit ne lit que `app` et `wsgi.py`, déclenchement limité aux PR et push vers `main`. Proposition : rendre bloquants les constats Semgrep moyens et élevés. |

@@ -1,14 +1,25 @@
 $ pytest tests/test_security.py -v
 # Code corrigé (branche fix/securite)
-============================= test session starts ==============================
-collecting ... collected 8 items
-tests/test_security.py::test_search_rejects_sql_injection PASSED         [ 12%]
-tests/test_security.py::test_search_accepts_a_quote PASSED               [ 25%]
-tests/test_security.py::test_yaml_import_refuses_python_objects PASSED   [ 37%]
-tests/test_security.py::test_yaml_import_refuses_non_list PASSED         [ 50%]
-tests/test_security.py::test_yaml_import_still_accepts_a_list PASSED     [ 62%]
-tests/test_security.py::test_dev_server_is_local_and_without_debug PASSED [ 75%]
-tests/test_security.py::test_dependabot_waits_before_proposing_new_releases PASSED [ 87%]
+tests/test_security.py::test_search_rejects_sql_injection PASSED         [  4%]
+tests/test_security.py::test_search_accepts_a_quote PASSED               [  9%]
+tests/test_security.py::test_yaml_import_refuses_python_objects PASSED   [ 14%]
+tests/test_security.py::test_yaml_import_refuses_non_list PASSED         [ 19%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- !!bool x] PASSED [ 23%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- !!int abc] PASSED [ 28%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- 2026-13-45] PASSED [ 33%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- !!timestamp x] PASSED [ 38%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- "\\ud800"] PASSED [ 47%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- [imbrique]] PASSED [ 57%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- {cle: valeur}] PASSED [ 61%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- &a [x, x]\n- [*a, *a]] PASSED [ 66%]
+tests/test_security.py::test_yaml_import_answers_400_to_hostile_documents[- &t titre\n- *t] PASSED [ 71%]
+tests/test_security.py::test_yaml_import_limits_the_body_size PASSED     [ 76%]
+tests/test_security.py::test_yaml_import_stops_early_on_deep_nesting PASSED [ 80%]
+tests/test_security.py::test_yaml_import_still_accepts_a_list PASSED     [ 85%]
+tests/test_security.py::test_dev_server_is_local_and_without_debug PASSED [ 90%]
+tests/test_security.py::test_dependabot_waits_before_proposing_new_releases PASSED [ 95%]
 tests/test_security.py::test_trivy_exceptions_expire_within_30_days PASSED [100%]
-============================== 8 passed in 0.09s ===============================
+============================== 21 passed in 0.57s ==============================
 [exit 0]
