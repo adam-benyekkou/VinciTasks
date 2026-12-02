@@ -398,6 +398,24 @@ Contrôle : `actionlint` 1.7.7, exit 0.
 
 `.github/dependabot.yml` : `pip`, `github-actions` et `docker`, chaque semaine. Les préfixes de commit suivent les Conventional Commits pour release-please.
 
+### TP 3A : risques résiduels et points ouverts
+
+État à l'ouverture de la PR #33, non fusionnée.
+
+| Risque ou point ouvert | Règle | Suite à donner |
+|---|---|---|
+| La clé de stockage retirée du code reste dans l'historique d'un dépôt public. La révocation est simulée. | R1, R8 | Dérogation RSSI (30 jours au plus), non obtenue, ou purge planifiée. |
+| `SECRET_KEY` et l'identifiant de clé restent aussi dans l'historique, sans détection par gitleaks, donc sans empreinte dans `.gitleaksignore`. | R1, R8 | Les couvrir par la même révocation et la même dérogation. |
+| `Secrets (gitleaks)` n'est pas un check requis du ruleset `main` : un échec ne bloque pas la fusion. | R4 | L'ajouter aux checks requis. |
+| Sur PR et push, l'action ne lit pas tout l'historique et a les limites décrites à l'étape 4. | R1 | Lancer `Security` par `workflow_dispatch` après la fusion ; ce scan n'a pas encore tourné sur GitHub. |
+| `gitleaks dir` signale encore le faux positif de `RAPPORT.md` : l'empreinte ignorée ne vaut que pour le scan de l'historique. | | Accepté ; `gitleaks git` sort en 0. |
+| Injection SQL et `yaml.load` non sûr dans `app/routes.py`. | R4 | Non corrigés dans la partie A. |
+| `wsgi.py` : `debug=True` et écoute sur `0.0.0.0` en lancement direct. L'image démarre par gunicorn et ne passe pas par ce bloc. bandit signale l'écoute (B104). | R4 | Désactiver le mode debug. |
+| Aucun contrôle bandit automatisé dans le pipeline à ce stade. | R4 | Non traité dans la partie A. |
+| La revue par une personne distincte n'est pas exigée (dépôt solo). | R2 | Exiger une approbation avec un binôme. |
+| Le déploiement avec le secret d'environnement réel n'a pas encore tourné ; seul un essai local avec une valeur de test a été fait. | R7 | Vérifier le run CD après la fusion. |
+| Capture du commit refusé absente (sortie texte seulement) ; PR Dependabot pas encore observées. | | Ajouter la capture ; relever les PR après la fusion, sans les fusionner. |
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
 
 ## Convention de nommage des branches
