@@ -37,7 +37,7 @@ pre-commit install
 
 ## Secrets
 
-Aucun secret dans le code : l'application lit `SECRET_KEY`, `STORAGE_ACCESS_KEY_ID` et `STORAGE_SECRET_ACCESS_KEY` dans l'environnement. En production, `SECRET_KEY` est un secret de l'environnement GitHub `production`. Le workflow `Security` lance gitleaks sur chaque PR et push, et sur tout l'historique chaque semaine ou à la demande. Les exceptions sont justifiées dans `.gitleaksignore`.
+Aucun secret dans le code : l'application lit `SECRET_KEY`, `STORAGE_ACCESS_KEY_ID` et `STORAGE_SECRET_ACCESS_KEY` dans l'environnement. En production, `SECRET_KEY` est un secret de l'environnement GitHub `production` ; sans lui, le déploiement en production échoue. Le workflow `Security` lance gitleaks sur chaque PR vers `main` et chaque push sur `main`, et sur tout l'historique chaque semaine ou à la demande. Les exceptions sont justifiées dans `.gitleaksignore`.
 
 ## Commits signés
 

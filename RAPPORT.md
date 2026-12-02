@@ -307,8 +307,8 @@ Deux valeurs du même fichier échappent à gitleaks et ont été trouvées à l
 
 | Fichier et ligne | Nature | Pourquoi gitleaks ne la voit pas |
 |---|---|---|
-| `app/config.py:8` `SECRET_KEY` | Vrai secret (clé de signature Flask) | L'entropie (3,79) dépasse le seuil de 3,5, mais la valeur contient `super`, un mot de la liste d'exclusion de `generic-api-key`. |
-| `app/config.py:9` `STORAGE_ACCESS_KEY_ID` | Identifiant de clé, sensible avec la ligne 10 | La règle `aws-access-token` attend `AKIA` suivi de 16 caractères `[A-Z2-7]` ; la valeur contient `0` et `1`. Pour `generic-api-key`, elle est sous le seuil d'entropie (3,41). |
+| `app/config.py:8` `SECRET_KEY` | Vrai secret (clé de signature Flask) | La valeur contient un mot de la liste d'exclusion de `generic-api-key`. |
+| `app/config.py:9` `STORAGE_ACCESS_KEY_ID` | Identifiant de clé, sensible avec la ligne 10 | La valeur sort du format attendu par `aws-access-token`. `generic-api-key` exclut les noms en `key_id`, et la valeur est sous son seuil d'entropie. |
 
 **bandit** (1.9.4, `bandit -r app wsgi.py`) : B105 sur `app/config.py:8` et `app/config.py:10`, aucune alerte sur la ligne 9.
 
@@ -352,14 +352,17 @@ Décision : on ne réécrit pas ; on révoque et on consigne l'empreinte dans `.
 - `app/config.py` : `SECRET_KEY`, `STORAGE_ACCESS_KEY_ID` et `STORAGE_SECRET_ACCESS_KEY` sont lus par `os.environ.get(…, "")`.
 - `scripts/deploy.sh` : `docker run … -e SECRET_KEY` (la valeur ne figure pas sur la ligne de commande).
 - `cd.yml` (job `deploy-production`) et `rollback.yml` : `env: SECRET_KEY: ${{ secrets.SECRET_KEY }}` sur la seule étape de déploiement. Le rollback est inclus, sinon une version restaurée démarrerait sans clé.
+- `deploy.sh` refuse un déploiement en production si `SECRET_KEY` est vide, avant de supprimer le conteneur en place.
 - La recette ne reçoit pas de clé. Les clés de stockage ne sont pas transmises au conteneur : le code ne les utilise pas.
-- Limite : une valeur vide est acceptée au démarrage ; aucune route ne signe de session aujourd'hui.
+- Limite : l'application elle-même accepte une valeur vide au démarrage ; aucune route ne signe de session aujourd'hui.
 
 Vérification locale : 9 tests réussis ; image construite et lancée par `deploy.sh` avec une valeur de test, `Config.SECRET_KEY` la reçoit et `/health` répond.
 
 ### TP 3A : gitleaks en CI et en pre-commit (étape 4)
 
 **Le job échoue-t-il après le retrait des secrets ?** En lecture complète de l'historique, oui : retirer une valeur crée un nouveau commit mais ne modifie pas les anciens, et `gitleaks git` lit tous les commits (exit 1 avant `.gitleaksignore`, 0 après). En revanche, `gitleaks-action` ne lit sur `push` et `pull_request` que les commits de l'événement (`--log-opts=… base^..head`) : ces runs peuvent être verts alors que l'historique contient encore le secret. `security.yml` ajoute donc `schedule` et `workflow_dispatch`, qui analysent tout l'historique.
+
+Autres limites de l'action v2.3.9 : sur une PR, la liste des commits n'est pas paginée (au-delà de 30, les suivants ne sont pas lus) ; sur le push d'un commit de fusion, `--no-merges --first-parent` peut sauter les commits de la branche. Seul le scan complet les rattrape, après coup. Le check `Secrets (gitleaks)` n'est pas encore requis par le ruleset `main` : un échec ne bloque pas la fusion.
 
 `.gitleaksignore` contient deux empreintes commentées et datées : le secret fictif révoqué et le faux positif.
 
