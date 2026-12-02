@@ -39,6 +39,15 @@ pre-commit install
 
 Aucun secret dans le code : l'application lit `SECRET_KEY`, `STORAGE_ACCESS_KEY_ID` et `STORAGE_SECRET_ACCESS_KEY` dans l'environnement. En production, `SECRET_KEY` est un secret de l'environnement GitHub `production` ; sans lui, le déploiement en production échoue. Le workflow `Security` lance gitleaks sur chaque PR vers `main` et chaque push sur `main`, et sur tout l'historique chaque semaine ou à la demande. Les exceptions sont justifiées dans `.gitleaksignore`.
 
+Le même workflow (déclenché aussi chaque lundi à 06:00 UTC) lance en parallèle :
+
+| Job | Contrôle | Bloquant |
+|---|---|---|
+| `sast` | Semgrep (`p/python`, `p/owasp-top-ten`), résultats dans Security › Code scanning | non |
+| `bandit` | bandit sur `app` et `wsgi.py`, sévérité moyenne ou plus | oui |
+| `sca` | pip-audit (toute sévérité) et Trivy sur le dépôt (HIGH/CRITICAL corrigeables) | oui |
+| `image` | Trivy sur l'image construite (mêmes seuils), puis SBOM CycloneDX conservé 90 jours | oui |
+
 ## Commits signés
 
 Les commits sur `main` doivent être signés (clé SSH de signature) :
