@@ -1,5 +1,6 @@
 """Tests de non-régression des failles corrigées au TP 3C."""
 import runpy
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -56,3 +57,12 @@ def test_dependabot_waits_before_proposing_new_releases():
     config = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
     for update in config["updates"]:
         assert update.get("cooldown", {}).get("default-days", 0) >= 7, update["package-ecosystem"]
+
+
+def test_trivy_exceptions_expire_within_30_days():
+    lines = (ROOT / ".trivyignore").read_text(encoding="utf-8").splitlines()
+    entries = [line.split() for line in lines if line.strip() and not line.startswith("#")]
+    for entry in entries:
+        expiry = [part.removeprefix("exp:") for part in entry if part.startswith("exp:")]
+        assert expiry, f"exception sans date d'expiration : {entry[0]}"
+        assert date.fromisoformat(expiry[0]) <= date.today() + timedelta(days=30), entry[0]

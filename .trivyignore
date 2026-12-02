@@ -1,0 +1,8 @@
+# Exceptions Trivy (PSSI R8) : identifiant, justification, validation, expiration (30 jours au plus).
+# Passé la date `exp:`, Trivy ne tient plus compte de la ligne.
+
+# EXCEPTION FICTIVE, pour démontrer le format : cette CVE n'existe pas et ne masque rien.
+# Justification : composant sans correctif disponible, fonction vulnérable non appelée par l'application.
+# Validé par : RSSI (fictif, aucune validation réelle)
+# Créée le : 2026-12-02
+CVE-2099-00001 exp:2027-01-01
