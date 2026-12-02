@@ -1,0 +1,604 @@
+15:06:24 Current runner version: '2.338.2'
+15:06:24 ##[group]Runner Image Provisioner
+15:06:24 Hosted Compute Agent
+15:06:24 Version: 20261111.635
+15:06:24 Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+15:06:24 Build Date: 2026-11-11T01:49:01Z
+15:06:24 Worker ID: {68885c65-043d-4462-b729-688255449e0a}
+15:06:24 Region: westcentralus
+15:06:24 Cloud: Azure
+15:06:24 ##[endgroup]
+15:06:24 ##[group]Operating System
+15:06:24 Ubuntu
+15:06:24 24.04.5
+15:06:24 LTS
+15:06:24 ##[endgroup]
+15:06:24 ##[group]Runner Image
+15:06:24 Image: ubuntu-24.04
+15:06:24 Version: 20261122.23.1
+15:06:24 Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+15:06:24 Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+15:06:24 ##[endgroup]
+15:06:24 ##[group]GITHUB_TOKEN Permissions
+15:06:24 Contents: read
+15:06:24 Metadata: read
+15:06:24 ##[endgroup]
+15:06:24 Secret source: Actions
+15:06:24 Cache mode: write
+15:06:24 Prepare workflow directory
+15:06:24 Prepare all required actions
+15:06:24 Getting action download info
+15:06:25 Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+15:06:25 Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+15:06:25 Download action repository 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25' (SHA:ed142fd0673e97e23eac54620cfb913e5ce36c25)
+15:06:25 Getting action download info
+15:06:25 Download action repository 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514' (SHA:3fb12ec12f41e471780db15c232d5dd185dcb514)
+15:06:26 Download action repository 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae' (SHA:27d5ce7f107fe9357f9df03efb73ab90386fccae)
+15:06:26 Getting action download info
+15:06:26 Download action repository 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb' (SHA:9255dc7a253b0ccc959486e2bca901246202afeb)
+15:06:26 Download action repository 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' (SHA:8e8c483db84b4bee98b60c0593521ed34d9990e8)
+15:06:27 Complete job name: sca
+15:06:27 ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+15:06:27 with:
+15:06:27   persist-credentials: false
+15:06:27   repository: adam-benyekkou/VinciTasks
+15:06:27   token: ***
+15:06:27   ssh-strict: true
+15:06:27   ssh-user: git
+15:06:27   clean: true
+15:06:27   sparse-checkout-cone-mode: true
+15:06:27   fetch-depth: 1
+15:06:27   fetch-tags: false
+15:06:27   show-progress: true
+15:06:27   lfs: false
+15:06:27   submodules: false
+15:06:27   set-safe-directory: true
+15:06:27   allow-unsafe-pr-checkout: false
+15:06:27 ##[endgroup]
+15:06:27 Syncing repository: adam-benyekkou/VinciTasks
+15:06:27 ##[group]Getting Git version info
+15:06:27 Working directory is '/home/runner/work/VinciTasks/VinciTasks'
+15:06:27 [command]/usr/bin/git version
+15:06:27 git version 2.56.1
+15:06:27 ##[endgroup]
+15:06:27 Temporarily overriding HOME='/home/runner/work/_temp/34fa2877-c92f-420e-961f-7542b8dbdaad' before making global git config changes
+15:06:27 Adding repository directory to the temporary git global config as a safe directory
+15:06:27 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/VinciTasks/VinciTasks
+15:06:27 Deleting the contents of '/home/runner/work/VinciTasks/VinciTasks'
+15:06:27 ##[group]Initializing the repository
+15:06:27 [command]/usr/bin/git init /home/runner/work/VinciTasks/VinciTasks
+15:06:27 hint: Using 'master' as the name for the initial branch. This default branch name
+15:06:27 hint: will change to "main" in Git 3.0. To configure the initial branch name
+15:06:27 hint: to use in all of your new repositories, which will suppress this warning,
+15:06:27 hint: call:
+15:06:27 hint:
+15:06:27 hint: 	git config --global init.defaultBranch <name>
+15:06:27 hint:
+15:06:27 hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+15:06:27 hint: 'development'. The just-created branch can be renamed via this command:
+15:06:27 hint:
+15:06:27 hint: 	git branch -m <name>
+15:06:27 hint:
+15:06:27 hint: Disable this message with "git config set advice.defaultBranchName false"
+15:06:27 Initialized empty Git repository in /home/runner/work/VinciTasks/VinciTasks/.git/
+15:06:27 [command]/usr/bin/git remote add origin https://github.com/adam-benyekkou/VinciTasks
+15:06:27 ##[endgroup]
+15:06:27 ##[group]Disabling automatic garbage collection
+15:06:27 [command]/usr/bin/git config --local gc.auto 0
+15:06:27 ##[endgroup]
+15:06:27 ##[group]Setting up auth
+15:06:27 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:27 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:27 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:27 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:27 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:27 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:27 [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+15:06:27 ##[endgroup]
+15:06:27 ##[group]Fetching the repository
+15:06:27 [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1dc9eb444ae31a8ce94025bce640e4dc250e7097:refs/remotes/pull/45/merge
+15:06:28 From https://github.com/adam-benyekkou/VinciTasks
+15:06:28  * [new ref]         1dc9eb444ae31a8ce94025bce640e4dc250e7097 -> pull/45/merge
+15:06:28 ##[endgroup]
+15:06:28 ##[group]Determining the checkout info
+15:06:28 ##[endgroup]
+15:06:28 [command]/usr/bin/git sparse-checkout disable
+15:06:28 [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+15:06:28 ##[group]Checking out the ref
+15:06:28 [command]/usr/bin/git checkout --progress --force refs/remotes/pull/45/merge
+15:06:28 Note: switching to 'refs/remotes/pull/45/merge'.
+15:06:28
+15:06:28 You are in 'detached HEAD' state. You can look around, make experimental
+15:06:28 changes and commit them, and you can discard any commits you make in this
+15:06:28 state without impacting any branches by switching back to a branch.
+15:06:28
+15:06:28 If you want to create a new branch to retain commits you create, you may
+15:06:28 do so (now or later) by using -c with the switch command. Example:
+15:06:28
+15:06:28   git switch -c <new-branch-name>
+15:06:28
+15:06:28 Or undo this operation with:
+15:06:28
+15:06:28   git switch -
+15:06:28
+15:06:28 Turn off this advice by setting config variable advice.detachedHead to false
+15:06:28
+15:06:28 HEAD is now at 1dc9eb4 Merge 99215413282e81f5aa72caaee19f834abb474562 into e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1
+15:06:28 ##[endgroup]
+15:06:28 [command]/usr/bin/git log -1 --format=%H
+15:06:28 1dc9eb444ae31a8ce94025bce640e4dc250e7097
+15:06:28 ##[group]Removing auth
+15:06:28 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:28 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:28 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:28 http.https://github.com/.extraheader
+15:06:28 [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+15:06:28 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:28 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:28 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:28 ##[endgroup]
+15:06:28 ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+15:06:28 with:
+15:06:28   python-version: 3.12
+15:06:28   check-latest: false
+15:06:28   token: ***
+15:06:28   update-environment: true
+15:06:28   allow-prereleases: false
+15:06:28   freethreaded: false
+15:06:28 ##[endgroup]
+15:06:28 ##[group]Installed versions
+15:06:28 (node:2496) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+15:06:28 (Use `node --trace-deprecation ...` to show where the warning was created)
+15:06:28 Successfully set up CPython (3.12.16)
+15:06:28 ##[endgroup]
+15:06:28 ##[group]Run pip install pip-audit==2.10.1
+15:06:28 pip install pip-audit==2.10.1
+15:06:28 shell: /usr/bin/bash -e {0}
+15:06:28 env:
+15:06:28   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:28   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:28   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:28   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:28   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:28   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:28 ##[endgroup]
+15:06:29 Collecting pip-audit==2.10.1
+15:06:29   Downloading pip_audit-2.10.1-py3-none-any.whl.metadata (28 kB)
+15:06:29 Collecting CacheControl>=0.13.0 (from CacheControl[filecache]>=0.13.0->pip-audit==2.10.1)
+15:06:29   Downloading cachecontrol-0.15.0-py3-none-any.whl.metadata (2.5 kB)
+15:06:29 Collecting cyclonedx-python-lib<12,>=5 (from pip-audit==2.10.1)
+15:06:29   Downloading cyclonedx_python_lib-11.14.0-py3-none-any.whl.metadata (6.9 kB)
+15:06:29 Collecting packaging>=23.0.0 (from pip-audit==2.10.1)
+15:06:29   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+15:06:29 Collecting pip-api>=0.0.28 (from pip-audit==2.10.1)
+15:06:29   Downloading pip_api-0.0.35-py3-none-any.whl.metadata (17 kB)
+15:06:29 Collecting pip-requirements-parser>=32.0.0 (from pip-audit==2.10.1)
+15:06:29   Downloading pip_requirements_parser-32.0.1-py3-none-any.whl.metadata (9.3 kB)
+15:06:30 Collecting requests>=2.31.0 (from pip-audit==2.10.1)
+15:06:30   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+15:06:30 Collecting rich>=12.4 (from pip-audit==2.10.1)
+15:06:30   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+15:06:30 Collecting tomli>=2.2.1 (from pip-audit==2.10.1)
+15:06:30   Downloading tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+15:06:30 Collecting tomli-w>=1.2.0 (from pip-audit==2.10.1)
+15:06:30   Downloading tomli_w-1.2.0-py3-none-any.whl.metadata (5.7 kB)
+15:06:30 Collecting platformdirs>=4.2.0 (from pip-audit==2.10.1)
+15:06:30   Downloading platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+15:06:30 Collecting license-expression<31,>=30 (from cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading license_expression-30.4.4-py3-none-any.whl.metadata (11 kB)
+15:06:30 Collecting packageurl-python<2,>=0.11 (from cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading packageurl_python-0.17.6-py3-none-any.whl.metadata (5.1 kB)
+15:06:30 Collecting py-serializable<3,>=2.1.0 (from cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading py_serializable-2.2.0-py3-none-any.whl.metadata (4.5 kB)
+15:06:30 Collecting sortedcontainers<3,>=2.4.0 (from cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+15:06:30 Collecting typing_extensions<5,>=4.6 (from cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+15:06:30 Collecting boolean.py>=4.0 (from license-expression<31,>=30->cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading boolean_py-5.0-py3-none-any.whl.metadata (2.3 kB)
+15:06:30 Collecting defusedxml<0.8.0,>=0.7.1 (from py-serializable<3,>=2.1.0->cyclonedx-python-lib<12,>=5->pip-audit==2.10.1)
+15:06:30   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+15:06:30 Collecting msgpack<2.0.0,>=0.5.2 (from CacheControl>=0.13.0->CacheControl[filecache]>=0.13.0->pip-audit==2.10.1)
+15:06:30   Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+15:06:30 Collecting filelock>=3.8.0 (from CacheControl[filecache]>=0.13.0->pip-audit==2.10.1)
+15:06:30   Downloading filelock-4.3.2-py3-none-any.whl.metadata (2.3 kB)
+15:06:30 Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from pip-api>=0.0.28->pip-audit==2.10.1) (26.3)
+15:06:30 Collecting pyparsing (from pip-requirements-parser>=32.0.0->pip-audit==2.10.1)
+15:06:30   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+15:06:31 Collecting charset_normalizer<4,>=2 (from requests>=2.31.0->pip-audit==2.10.1)
+15:06:31   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+15:06:31 Collecting idna<4,>=2.5 (from requests>=2.31.0->pip-audit==2.10.1)
+15:06:31   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+15:06:31 Collecting urllib3<3,>=1.26 (from requests>=2.31.0->pip-audit==2.10.1)
+15:06:31   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+15:06:31 Collecting certifi>=2023.5.7 (from requests>=2.31.0->pip-audit==2.10.1)
+15:06:31   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+15:06:31 Collecting markdown-it-py>=2.2.0 (from rich>=12.4->pip-audit==2.10.1)
+15:06:31   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+15:06:31 Collecting pygments<3.0.0,>=2.13.0 (from rich>=12.4->pip-audit==2.10.1)
+15:06:31   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+15:06:31 Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=12.4->pip-audit==2.10.1)
+15:06:31   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+15:06:31 Downloading pip_audit-2.10.1-py3-none-any.whl (62 kB)
+15:06:31 Downloading cyclonedx_python_lib-11.14.0-py3-none-any.whl (539 kB)
+15:06:31    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 540.0/540.0 kB 15.9 MB/s  0:00:00
+15:06:31 Downloading license_expression-30.4.4-py3-none-any.whl (120 kB)
+15:06:31 Downloading packageurl_python-0.17.6-py3-none-any.whl (36 kB)
+15:06:31 Downloading py_serializable-2.2.0-py3-none-any.whl (23 kB)
+15:06:31 Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+15:06:31 Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+15:06:31 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+15:06:31 Downloading boolean_py-5.0-py3-none-any.whl (26 kB)
+15:06:31 Downloading cachecontrol-0.15.0-py3-none-any.whl (22 kB)
+15:06:31 Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (475 kB)
+15:06:31 Downloading filelock-4.3.2-py3-none-any.whl (244 kB)
+15:06:31 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+15:06:31 Downloading pip_api-0.0.35-py3-none-any.whl (123 kB)
+15:06:31 Downloading pip_requirements_parser-32.0.1-py3-none-any.whl (35 kB)
+15:06:31 Downloading platformdirs-4.14.9-py3-none-any.whl (94 kB)
+15:06:31 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+15:06:31 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+15:06:31 Downloading idna-3.20-py3-none-any.whl (69 kB)
+15:06:31 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+15:06:31 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+15:06:31 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+15:06:31 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+15:06:31    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 47.9 MB/s  0:00:00
+15:06:31 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+15:06:31 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+15:06:32 Downloading tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (286 kB)
+15:06:32 Downloading tomli_w-1.2.0-py3-none-any.whl (6.7 kB)
+15:06:32 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+15:06:32 Installing collected packages: sortedcontainers, boolean.py, urllib3, typing_extensions, tomli-w, tomli, pyparsing, pygments, platformdirs, pip-api, packaging, packageurl-python, msgpack, mdurl, license-expression, idna, filelock, defusedxml, charset_normalizer, certifi, requests, py-serializable, pip-requirements-parser, markdown-it-py, rich, cyclonedx-python-lib, CacheControl, pip-audit
+15:06:33
+15:06:34 Successfully installed CacheControl-0.15.0 boolean.py-5.0 certifi-2026.11.20 charset_normalizer-3.5.3 cyclonedx-python-lib-11.14.0 defusedxml-0.7.1 filelock-4.3.2 idna-3.20 license-expression-30.4.4 markdown-it-py-4.3.0 mdurl-0.1.2 msgpack-1.2.4 packageurl-python-0.17.6 packaging-26.4 pip-api-0.0.35 pip-audit-2.10.1 pip-requirements-parser-32.0.1 platformdirs-4.14.9 py-serializable-2.2.0 pygments-2.21.0 pyparsing-3.3.3 requests-2.34.2 rich-15.0.0 sortedcontainers-2.4.0 tomli-2.5.0 tomli-w-1.2.0 typing_extensions-4.16.0 urllib3-2.8.0
+15:06:34 ##[group]Run pip-audit -r requirements.txt
+15:06:34 pip-audit -r requirements.txt
+15:06:34 shell: /usr/bin/bash -e {0}
+15:06:34 env:
+15:06:34   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:34   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:34   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:34   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:34   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:34   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:34 ##[endgroup]
+15:06:41 Found 25 known vulnerabilities in 4 packages
+15:06:41 Name     Version ID              Fix Versions
+15:06:41 -------- ------- --------------- ------------
+15:06:41 flask    3.0.3   PYSEC-2026-2151 3.1.3
+15:06:41 flask    3.0.3   PYSEC-2026-2151 3.1.3
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2045 3.0.6
+15:06:41 werkzeug 3.0.3   PYSEC-2026-1860 3.0.6
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2046 3.1.4
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2044 3.1.5
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2320 3.1.6
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2045 3.0.6
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2046 3.1.4
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2044 3.1.5
+15:06:41 werkzeug 3.0.3   PYSEC-2026-2320 3.1.6
+15:06:41 werkzeug 3.0.3   PYSEC-2026-3417 3.0.6
+15:06:41 werkzeug 3.0.3   PYSEC-2026-4312 3.1.9
+15:06:41 jinja2   3.1.4   PYSEC-2026-1475 3.1.5
+15:06:41 jinja2   3.1.4   PYSEC-2026-1472 3.1.5
+15:06:41 jinja2   3.1.4   PYSEC-2026-1471 3.1.6
+15:06:41 jinja2   3.1.4   PYSEC-2026-1471 3.1.6
+15:06:41 jinja2   3.1.4   PYSEC-2026-1475 3.1.5
+15:06:41 jinja2   3.1.4   PYSEC-2026-1472 3.1.5
+15:06:41 requests 2.31.0  PYSEC-2026-1873 2.32.0
+15:06:41 requests 2.31.0  PYSEC-2026-1872 2.32.4
+15:06:41 requests 2.31.0  PYSEC-2026-2275 2.33.0
+15:06:41 requests 2.31.0  PYSEC-2026-1873 2.32.0
+15:06:41 requests 2.31.0  PYSEC-2026-1872 2.32.4
+15:06:41 requests 2.31.0  PYSEC-2026-2275 2.33.0
+15:06:41 ##[error]Process completed with exit code 1.
+15:06:41 ##[group]Run aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+15:06:41 with:
+15:06:41   version: v0.76.2
+15:06:41   scan-type: fs
+15:06:41   scan-ref: .
+15:06:41   scanners: vuln
+15:06:41   severity: HIGH,CRITICAL
+15:06:41   ignore-unfixed: true
+15:06:41   exit-code: 1
+15:06:41   vuln-type: os,library
+15:06:41   format: table
+15:06:41   cache-dir: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:06:41   list-all-pkgs: false
+15:06:41   cache: true
+15:06:41   skip-setup-trivy: false
+15:06:41   token-setup-trivy: ***
+15:06:41 env:
+15:06:41   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:41   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:41 ##[endgroup]
+15:06:41 ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy]
+15:06:41 ##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+15:06:41 with:
+15:06:41   version: v0.76.2
+15:06:41   cache: true
+15:06:41   token: ***
+15:06:41   path: $HOME/.local/bin
+15:06:41   github-server-url: https://github.com
+15:06:41 env:
+15:06:41   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:41   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:41 ##[endgroup]
+15:06:41 ##[start-action display=Binary dir;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir]
+15:06:41 ##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+15:06:41 echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+15:06:41 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:41 env:
+15:06:41   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:41   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:41 ##[endgroup]
+15:06:41 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=12]
+15:06:41 ##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run]
+15:06:41 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:41 ##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache]
+15:06:41 ##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+15:06:41 with:
+15:06:41   path: /home/runner/.local/bin/trivy-bin
+15:06:41   key: trivy-binary-v0.76.2-Linux-X64
+15:06:41   enableCrossOsArchive: false
+15:06:41   fail-on-cache-miss: false
+15:06:41   lookup-only: false
+15:06:41 env:
+15:06:41   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:41   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:41   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:41 ##[endgroup]
+15:06:41 Cache hit for: trivy-binary-v0.76.2-Linux-X64
+15:06:42 Received 48201617 of 48201617 (100.0%), 53.5 MBs/sec
+15:06:42 Cache Size: ~46 MB (48201617 B)
+15:06:42 [command]/usr/bin/tar -xf /home/runner/work/_temp/aae4dc8c-556e-42c8-8026-7cfcbefe8680/cache.tzst -P -C /home/runner/work/VinciTasks/VinciTasks --use-compress-program unzstd
+15:06:42 Cache restored successfully
+15:06:42 Cache restored from key: trivy-binary-v0.76.2-Linux-X64
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=1745]
+15:06:42 ##[start-action display=Checkout install script;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout]
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:42 ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2]
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:42 ##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3]
+15:06:42 ##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+15:06:42 echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+15:06:42 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:42 env:
+15:06:42   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:42   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:42 ##[endgroup]
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=9]
+15:06:42 ##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache]
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=1785]
+15:06:42 ##[start-action display=Get current date;id=__aquasecurity_trivy-action.date]
+15:06:42 ##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+15:06:42 echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+15:06:42 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:42 env:
+15:06:42   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:42   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:42 ##[endgroup]
+15:06:42 ##[end-action id=__aquasecurity_trivy-action.date;outcome=success;conclusion=success;duration_ms=10]
+15:06:42 ##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action.__actions_cache]
+15:06:42 ##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+15:06:42 with:
+15:06:42   path: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:06:42   key: cache-trivy-2026-12-02
+15:06:42   restore-keys: cache-trivy-
+15:06:42   enableCrossOsArchive: false
+15:06:42   fail-on-cache-miss: false
+15:06:42   lookup-only: false
+15:06:42   save-always: false
+15:06:42 env:
+15:06:42   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:42   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:42   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:42 ##[endgroup]
+15:06:43 Cache not found for input keys: cache-trivy-2026-12-02, cache-trivy-
+15:06:43 ##[end-action id=__aquasecurity_trivy-action.__actions_cache;outcome=success;conclusion=success;duration_ms=304]
+15:06:43 ##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action.__run]
+15:06:43 ##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+15:06:43 echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+15:06:43 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:43 env:
+15:06:43   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:43   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:43   GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/ed142fd0673e97e23eac54620cfb913e5ce36c25
+15:06:43 ##[endgroup]
+15:06:43 ##[end-action id=__aquasecurity_trivy-action.__run;outcome=success;conclusion=success;duration_ms=9]
+15:06:43 ##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action.__run_2]
+15:06:43 ##[group]Run rm -f trivy_envs.txt
+15:06:43 rm -f trivy_envs.txt
+15:06:43 touch trivy_envs.txt
+15:06:43 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:43 env:
+15:06:43   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:43   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:43 ##[endgroup]
+15:06:43 ##[end-action id=__aquasecurity_trivy-action.__run_2;outcome=success;conclusion=success;duration_ms=10]
+15:06:43 ##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action.__run_3]
+15:06:43 ##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+15:06:43 # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+15:06:43 # This limitation affects how we handle default values and empty inputs.
+15:06:43 # For more information, see: https://github.com/actions/runner/issues/924
+15:06:43 
+15:06:43 # The following logic implements the configuration priority described in the README:
+15:06:43 #
+15:06:43 # Inputs
+15:06:43 # Environment Variables
+15:06:43 # Config File
+15:06:43 # Defaults
+15:06:43 #
+15:06:43 # As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input
+15:06:43 # if the caller doesn't provide them, thus if the input matches the default we don't set it as we
+15:06:43 # can't tell the difference.  Plus if we did set it when it was the default value then it could potentially
+15:06:43 # override an external environment variable, or something in the callers configuration file, which then wouldn't
+15:06:43 # match the configuration priority that is documented.
+15:06:43 set_env_var_if_provided() {
+15:06:43   local var_name="$1"
+15:06:43   local input_value="$2"
+15:06:43   local default_value="$3"
+15:06:43 
+15:06:43   if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then
+15:06:43     # If action was provided with explicit input by the caller set that
+15:06:43     # Use printf %q to safely escape special characters and prevent command injection
+15:06:43     printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt
+15:06:43   fi
+15:06:43 }
+15:06:43 
+15:06:43 # Set environment variables, handling those with default values
+15:06:43 # cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables
+15:06:43 set_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""
+15:06:43 set_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""
+15:06:43 set_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"
+15:06:43 set_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"
+15:06:43 set_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+15:06:43 set_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"
+15:06:43 set_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""
+15:06:43 set_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""
+15:06:43 set_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""
+15:06:43 set_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""
+15:06:43 set_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""
+15:06:43 set_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""
+15:06:43 set_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""
+15:06:43 set_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"
+15:06:43 set_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""
+15:06:43 set_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""
+15:06:43 set_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""
+15:06:43 set_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""
+15:06:43 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:43 env:
+15:06:43   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:43   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:43   INPUT_INPUT:
+15:06:43   INPUT_EXIT_CODE: 1
+15:06:43   INPUT_IGNORE_UNFIXED: true
+15:06:43   INPUT_VULN_TYPE: os,library
+15:06:43   INPUT_SEVERITY: HIGH,CRITICAL
+15:06:43   INPUT_FORMAT: table
+15:06:43   INPUT_TEMPLATE:
+15:06:43   INPUT_OUTPUT:
+15:06:43   INPUT_SKIP_DIRS:
+15:06:43   INPUT_SKIP_FILES:
+15:06:43   INPUT_TIMEOUT:
+15:06:43   INPUT_IGNORE_POLICY:
+15:06:43   INPUT_HIDE_PROGRESS:
+15:06:43   INPUT_LIST_ALL_PKGS: false
+15:06:43   INPUT_SCANNERS: vuln
+15:06:43   INPUT_TRIVY_CONFIG:
+15:06:43   INPUT_TF_VARS:
+15:06:43   INPUT_DOCKER_HOST:
+15:06:43 ##[endgroup]
+15:06:43 ##[end-action id=__aquasecurity_trivy-action.__run_3;outcome=success;conclusion=success;duration_ms=11]
+15:06:43 ##[start-action display=Run Trivy;id=__aquasecurity_trivy-action.__run_4]
+15:06:43 ##[group]Run entrypoint.sh
+15:06:43 entrypoint.sh
+15:06:43 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:43 env:
+15:06:43   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:43   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:43   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:43   INPUT_SCAN_TYPE: fs
+15:06:43   INPUT_IMAGE_REF:
+15:06:43   INPUT_SCAN_REF: .
+15:06:43   INPUT_TRIVYIGNORES:
+15:06:43   INPUT_GITHUB_PAT:
+15:06:43   INPUT_LIMIT_SEVERITIES_FOR_SARIF:
+15:06:43   TRIVY_CACHE_DIR: /home/runner/work/VinciTasks/VinciTasks/.cache/trivy
+15:06:43 ##[endgroup]
+15:06:43 Running Trivy with options: trivy fs .
+15:06:43 2026-12-02T15:06:43Z	INFO	[vulndb] Need to update DB
+15:06:43 2026-12-02T15:06:43Z	INFO	[vulndb] Downloading vulnerability DB...
+15:06:43 2026-12-02T15:06:43Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+15:06:49 8.07 MiB / 140.81 MiB [--->__________________________________________________________] 5.73% ? p/s ?37.64 MiB / 140.81 MiB [---------------->___________________________________________] 26.73% ? p/s ?67.45 MiB / 140.81 MiB [---------------------------->_______________________________] 47.90% ? p/s ?98.56 MiB / 140.81 MiB [-------------------------------->_____________] 70.00% 150.83 MiB p/s ETA 0s128.72 MiB / 140.81 MiB [----------------------------------------->___] 91.41% 150.83 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 150.83 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 145.64 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 145.64 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 145.64 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 136.24 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 136.24 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 136.24 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 127.45 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 127.45 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 127.45 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 119.23 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 119.23 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 119.23 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 111.54 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 111.54 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 111.54 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 104.34 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 104.34 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [------------------------------------------->] 100.00% 104.34 MiB p/s ETA 0s140.81 MiB / 140.81 MiB [-----------------------------------------------] 100.00% 30.54 MiB p/s 4.8s2026-12-02T15:06:49Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+15:06:49 2026-12-02T15:06:49Z	INFO	[vuln] Vulnerability scanning is enabled
+15:06:49 2026-12-02T15:06:49Z	INFO	Number of language-specific files	num=1
+15:06:49 2026-12-02T15:06:49Z	INFO	[pip] Detecting vulnerabilities...
+15:06:49
+15:06:49 Report Summary
+15:06:49
+15:06:49 ┌──────────────────┬──────┬─────────────────┐
+15:06:49 │      Target      │ Type │ Vulnerabilities │
+15:06:49 ├──────────────────┼──────┼─────────────────┤
+15:06:49 │ requirements.txt │ pip  │        0        │
+15:06:49 └──────────────────┴──────┴─────────────────┘
+15:06:49 Legend:
+15:06:49 - '-': Not scanned
+15:06:49 - '0': Clean (no security findings detected)
+15:06:49
+15:06:49 ##[end-action id=__aquasecurity_trivy-action.__run_4;outcome=success;conclusion=success;duration_ms=6635]
+15:06:49 ##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action.__run_5]
+15:06:49 ##[group]Run rm -f trivy_envs.txt
+15:06:49 rm -f trivy_envs.txt
+15:06:49 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+15:06:49 env:
+15:06:49   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:49   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+15:06:49   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:49   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:49   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+15:06:49   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+15:06:49 ##[endgroup]
+15:06:49 ##[end-action id=__aquasecurity_trivy-action.__run_5;outcome=success;conclusion=success;duration_ms=45]
+15:06:49 Post job cleanup.
+15:06:49 ##[start-action display=Restore DB from cache;id=__7d94f532-8fed-4ca0-810b-959c56d1888f.__actions_cache]
+15:06:49 ##[end-action id=__7d94f532-8fed-4ca0-810b-959c56d1888f.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+15:06:49 ##[start-action display=Install Trivy;id=__7d94f532-8fed-4ca0-810b-959c56d1888f.__aquasecurity_setup-trivy]
+15:06:50 Post job cleanup.
+15:06:50 ##[end-action id=__7d94f532-8fed-4ca0-810b-959c56d1888f.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=7]
+15:06:50 Post job cleanup.
+15:06:50 [command]/usr/bin/git version
+15:06:50 git version 2.56.1
+15:06:50 Temporarily overriding HOME='/home/runner/work/_temp/109df7ed-b964-4513-bfd5-69e12bfee56b' before making global git config changes
+15:06:50 Adding repository directory to the temporary git global config as a safe directory
+15:06:50 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/VinciTasks/VinciTasks
+15:06:50 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+15:06:50 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+15:06:50 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+15:06:50 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+15:06:50 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+15:06:50 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+15:06:50 Cleaning up orphan processes
+15:06:50 ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -414,7 +414,7 @@ Contrôle : `actionlint` 1.7.7, exit 0.
 | Contrôle bandit automatisé ajouté au TP 3B ; il échoue sur le code actuel. | R4 | Corriger le code. |
 | La revue par une personne distincte n'est pas exigée (dépôt solo). | R2 | Exiger une approbation avec un binôme. |
 | Déploiement avec le secret d'environnement réel vérifié : run CD `46868118012` (commit `e68b0e0`) réussi, `SECRET_KEY: ***` dans le journal de production, `/health` → version `sha-e68b0e0`. Approbation par le compte `adam-benyekkou`, seul relecteur. | R7 | Clos. La séparation auteur/relecteur (R2) reste absente. |
-| Capture du commit refusé absente (sortie texte seulement). Dependabot a ouvert les PR #34 à #44, non fusionnées. | | Ajouter la capture. |
+| Dependabot a ouvert les PR #34 à #44, non fusionnées. | | Les traiter après les corrections. |
 
 ### TP 3B : pipeline de sécurité (étape 7)
 
@@ -488,6 +488,30 @@ Aucun de ces outils n'a signalé `debug=True` (`wsgi.py:6`), trouvé à la lectu
 - `cd.yml` publie l'image indépendamment de `security.yml` : R5 (analyse avant publication) n'est pas garantie par le pipeline de livraison lui-même.
 - Le SBOM est produit par commit analysé, pas rattaché à la Release : R6 est partiellement couverte.
 - À la fusion de la PR #33, `Release Please` a échoué (`GitHub Actions is not permitted to create or approve pull requests`). Le déploiement en production de ce même commit a ensuite été approuvé et a réussi.
+
+### TP 3A et 3B : journaux et captures
+
+Les images sont des rendus des sorties réelles (journaux GitHub Actions, API GitHub, terminal local), et non des captures d'écran de l'interface. Les journaux complets des jobs en échec (run `46910511665`, commit `9921541`) sont dans `docs/preuves/` : [bandit](docs/preuves/tp3b-bandit.log), [sca](docs/preuves/tp3b-sca.log), [image](docs/preuves/tp3b-image.log).
+
+**Commit d'un faux jeton refusé (étape 4)**
+
+![Commit refusé par le hook gitleaks](docs/captures/tp3a-commit-refuse.png)
+
+**Job `bandit`**
+
+![Journal du job bandit](docs/captures/tp3b-bandit.png)
+
+**Job `sca`**
+
+![Journal du job sca](docs/captures/tp3b-sca.png)
+
+**Job `image`**
+
+![Journal du job image](docs/captures/tp3b-image.png)
+
+**Code scanning**
+
+![Alertes Semgrep de la branche](docs/captures/tp3b-code-scanning.png)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
 
