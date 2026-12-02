@@ -1,0 +1,14 @@
+$ pytest tests/test_security.py -v
+# Code corrigé (branche fix/securite)
+============================= test session starts ==============================
+collecting ... collected 8 items
+tests/test_security.py::test_search_rejects_sql_injection PASSED         [ 12%]
+tests/test_security.py::test_search_accepts_a_quote PASSED               [ 25%]
+tests/test_security.py::test_yaml_import_refuses_python_objects PASSED   [ 37%]
+tests/test_security.py::test_yaml_import_refuses_non_list PASSED         [ 50%]
+tests/test_security.py::test_yaml_import_still_accepts_a_list PASSED     [ 62%]
+tests/test_security.py::test_dev_server_is_local_and_without_debug PASSED [ 75%]
+tests/test_security.py::test_dependabot_waits_before_proposing_new_releases PASSED [ 87%]
+tests/test_security.py::test_trivy_exceptions_expire_within_30_days PASSED [100%]
+============================== 8 passed in 0.09s ===============================
+[exit 0]

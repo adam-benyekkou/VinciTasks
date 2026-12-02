@@ -37,7 +37,7 @@ pre-commit install
 
 ## Secrets
 
-Aucun secret dans le code : l'application lit `SECRET_KEY`, `STORAGE_ACCESS_KEY_ID` et `STORAGE_SECRET_ACCESS_KEY` dans l'environnement. En production, `SECRET_KEY` est un secret de l'environnement GitHub `production` ; sans lui, le déploiement en production échoue. Le workflow `Security` lance gitleaks sur chaque PR vers `main` et chaque push sur `main`, et sur tout l'historique chaque semaine ou à la demande. Les exceptions sont justifiées dans `.gitleaksignore`.
+Aucun secret dans le code : l'application lit `SECRET_KEY`, `STORAGE_ACCESS_KEY_ID` et `STORAGE_SECRET_ACCESS_KEY` dans l'environnement. En production, `SECRET_KEY` est un secret de l'environnement GitHub `production` ; sans lui, le déploiement en production échoue. Le workflow `Security` lance gitleaks sur chaque PR vers `main` et chaque push sur `main`, et sur tout l'historique chaque semaine ou à la demande. Les exceptions sont justifiées dans `.gitleaksignore`. Le job `Secrets` relit aussi tout l'historique à chaque exécution. Les exceptions Trivy vont dans `.trivyignore`, avec justification, validateur et expiration à 30 jours au plus.
 
 Le même workflow (déclenché aussi chaque lundi à 06:00 UTC) lance en parallèle :
 
@@ -105,4 +105,4 @@ Pour revenir à une version : Actions › **Rollback production** › Run workfl
 | GET | /tasks/<id> | Détail d'une tâche |
 | POST | /tasks/<id>/done | Marque une tâche comme terminée |
 | GET | /tasks/search?q= | Recherche par titre |
-| POST | /tasks/import | Import YAML d'une liste de titres |
+| POST | /tasks/import | Import YAML d'une liste de titres (400 si le document n'est pas une liste ou contient un objet Python) |

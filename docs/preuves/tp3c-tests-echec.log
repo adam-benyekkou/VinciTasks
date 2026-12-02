@@ -1,0 +1,28 @@
+$ pytest tests/test_security.py -v
+# Ancien code (branche ci/tp3-pipeline-securite) avec les nouveaux tests
+============================= test session starts ==============================
+collecting ... collected 8 items
+tests/test_security.py::test_search_rejects_sql_injection FAILED         [ 12%]
+tests/test_security.py::test_search_accepts_a_quote FAILED               [ 25%]
+tests/test_security.py::test_yaml_import_refuses_python_objects FAILED   [ 37%]
+tests/test_security.py::test_yaml_import_refuses_non_list FAILED         [ 50%]
+tests/test_security.py::test_yaml_import_still_accepts_a_list PASSED     [ 62%]
+tests/test_security.py::test_dev_server_is_local_and_without_debug FAILED [ 75%]
+tests/test_security.py::test_dependabot_waits_before_proposing_new_releases FAILED [ 87%]
+tests/test_security.py::test_trivy_exceptions_expire_within_30_days PASSED [100%]
+=================================== FAILURES ===================================
+<ancien-code>/tests/test_security.py:16: AssertionError: assert [{'done': Fal...gurer la CI'}] == []
+<ancien-code>/app/routes.py:77: sqlite3.OperationalError: near "audit": syntax error
+<ancien-code>/tests/test_security.py:30: AssertionError: assert not True
+<ancien-code>/app/routes.py:86: TypeError: 'int' object is not iterable
+<ancien-code>/tests/test_security.py:52: AssertionError: assert not True
+<ancien-code>/tests/test_security.py:59: AssertionError: pip
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_search_rejects_sql_injection - AssertionE...
+FAILED tests/test_security.py::test_search_accepts_a_quote - sqlite3.Operatio...
+FAILED tests/test_security.py::test_yaml_import_refuses_python_objects - Asse...
+FAILED tests/test_security.py::test_yaml_import_refuses_non_list - TypeError:...
+FAILED tests/test_security.py::test_dev_server_is_local_and_without_debug - A...
+FAILED tests/test_security.py::test_dependabot_waits_before_proposing_new_releases
+========================= 6 failed, 2 passed in 0.09s ==========================
+[exit 1]
