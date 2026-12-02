@@ -33,6 +33,8 @@ jobs:
             exit 1
           fi
       - name: Déployer la version demandée
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: bash scripts/deploy.sh production "${IMAGE}:${VERSION}"
       - name: Test de fumée
         run: bash scripts/smoke-test.sh "$VERSION"

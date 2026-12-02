@@ -95,6 +95,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Déployer l'image par digest
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: bash scripts/deploy.sh production "${IMAGE}@${DIGEST}"
       - name: Test de fumée
         run: bash scripts/smoke-test.sh "$VERSION"
