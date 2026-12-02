@@ -8,6 +8,28 @@ bp = Blueprint("api", __name__)
 PRIORITIES = ("basse", "normale", "haute")
 
 
+def _parse_titles(document):
+    """Retourne les titres d'une liste YAML, ou lève une exception si le document est refusé."""
+    # Contrôle au fil de la lecture : les alias (croissance exponentielle) et l'imbrication
+    # (temps de lecture quadratique) sont refusés avant de lire la suite du document.
+    depth = 0
+    for event in yaml.parse(document, Loader=yaml.SafeLoader):
+        depth += isinstance(event, yaml.CollectionStartEvent)
+        depth -= isinstance(event, yaml.CollectionEndEvent)
+        if depth > 1 or isinstance(event, yaml.AliasEvent):
+            raise ValueError("alias ou imbrication interdits")
+    # safe_load : aucun objet Python ne peut être instancié depuis la requête.
+    data = yaml.safe_load(document)
+    if data is None:
+        return []
+    if not isinstance(data, list) or not all(isinstance(i, (str, int, float)) for i in data):
+        raise ValueError("liste de titres attendue")
+    titles = [str(i) for i in data]
+    for title in titles:
+        title.encode("utf-8")
+    return titles
+
+
 def _to_dict(row):
     return {
         "id": row["id"],
@@ -80,17 +102,14 @@ def search_tasks():
 @bp.post("/tasks/import")
 def import_tasks():
     """Importe une liste de tâches au format YAML."""
+    document = request.get_data(as_text=True)
     try:
-        # safe_load : aucun objet Python ne peut être instancié depuis la requête.
-        data = yaml.safe_load(request.get_data(as_text=True))
-    except yaml.YAMLError:
-        return jsonify(error="Document YAML invalide ou non autorisé"), 400
-    if data is None:
-        data = []
-    if not isinstance(data, list):
-        return jsonify(error="Le document doit être une liste de titres"), 400
+        titles = _parse_titles(document)
+    except Exception:
+        # PyYAML lève aussi KeyError, AttributeError ou RecursionError sur une entrée malformée.
+        return jsonify(error="Le document doit être une liste YAML de titres"), 400
     db = get_db()
-    for item in data:
-        db.execute("INSERT INTO tasks (title) VALUES (?)", (str(item),))
+    for title in titles:
+        db.execute("INSERT INTO tasks (title) VALUES (?)", (title,))
     db.commit()
-    return jsonify(imported=len(data)), 201
+    return jsonify(imported=len(titles)), 201

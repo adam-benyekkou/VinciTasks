@@ -1,8 +1,10 @@
 """Tests de non-régression des failles corrigées au TP 3C."""
 import runpy
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
+import pytest
 import yaml
 from flask import Flask
 
@@ -37,6 +39,38 @@ def test_yaml_import_refuses_non_list(client):
     assert client.post("/tasks/import", data="[").status_code == 400
 
 
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "- !!bool x",
+        "- !!int abc",
+        "- 2026-13-45",
+        "- !!timestamp x",
+        "[" * 5000,
+        '- "\\ud800"',
+        "- 0x" + "f" * 5000,
+        "- [imbrique]",
+        "- {cle: valeur}",
+        "- &a [x, x]\n- [*a, *a]",
+        "- &t titre\n- *t",
+    ],
+)
+def test_yaml_import_answers_400_to_hostile_documents(client, payload):
+    assert client.post("/tasks/import", data=payload).status_code == 400
+    assert client.get("/tasks").get_json() == []
+
+
+def test_yaml_import_limits_the_body_size(client):
+    payload = "- titre\n" * 200_000
+    assert client.post("/tasks/import", data=payload).status_code == 413
+
+
+def test_yaml_import_stops_early_on_deep_nesting(client):
+    start = time.monotonic()
+    assert client.post("/tasks/import", data="[" * 20_000).status_code == 400
+    assert time.monotonic() - start < 2
+
+
 def test_yaml_import_still_accepts_a_list(client):
     resp = client.post("/tasks/import", data="- un\n- deux\n")
     assert resp.status_code == 201
@@ -60,9 +94,15 @@ def test_dependabot_waits_before_proposing_new_releases():
 
 
 def test_trivy_exceptions_expire_within_30_days():
-    lines = (ROOT / ".trivyignore").read_text(encoding="utf-8").splitlines()
-    entries = [line.split() for line in lines if line.strip() and not line.startswith("#")]
-    for entry in entries:
-        expiry = [part.removeprefix("exp:") for part in entry if part.startswith("exp:")]
-        assert expiry, f"exception sans date d'expiration : {entry[0]}"
-        assert date.fromisoformat(expiry[0]) <= date.today() + timedelta(days=30), entry[0]
+    created = None
+    for line in (ROOT / ".trivyignore").read_text(encoding="utf-8").splitlines():
+        if line.startswith("# Créée le :"):
+            created = date.fromisoformat(line.split(":", 1)[1].strip())
+        elif line.strip() and not line.startswith("#"):
+            identifier, *options = line.split()
+            expiry = [part.removeprefix("exp:") for part in options if part.startswith("exp:")]
+            assert created, f"exception sans date de création : {identifier}"
+            assert expiry, f"exception sans date d'expiration : {identifier}"
+            assert created <= date.today(), identifier
+            assert date.fromisoformat(expiry[0]) <= created + timedelta(days=30), identifier
+            created = None
