@@ -1,0 +1,17 @@
+PR #46, run Security 46919575740, commit 81c1216
+
+Lint (ruff)              pass
+Secrets (gitleaks)       pass
+Semgrep OSS              pass
+Test (Python 3.11)       pass
+Test (Python 3.12)       pass
+bandit                   pass
+image                    pass
+sast                     pass
+sca                      pass
+
+Secrets (gitleaks) : ^[[90m3:51PM^[[0m ^[[32mINF^[[0m ^[[1m84 commits scanned.^[[0m
+Secrets (gitleaks) : ^[[90m3:51PM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+bandit : Medium: 0
+bandit : Medium: 0
+Semgrep (Code scanning, refs/pull/46/merge) : 0 résultat

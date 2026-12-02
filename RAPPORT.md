@@ -407,11 +407,11 @@ Contrôle : `actionlint` 1.7.7, exit 0.
 | La clé de stockage retirée du code reste dans l'historique d'un dépôt public. La révocation est simulée. | R1, R8 | Dérogation RSSI (30 jours au plus), non obtenue, ou purge planifiée. |
 | `SECRET_KEY` et l'identifiant de clé restent aussi dans l'historique, sans détection par gitleaks, donc sans empreinte dans `.gitleaksignore`. | R1, R8 | Les couvrir par la même révocation et la même dérogation. |
 | `Secrets (gitleaks)` est requis sur `main` depuis le TP 3B (étape 8). | R4 | Clos. |
-| Sur PR et push, l'action ne lit pas tout l'historique. Au TP 3C, une étape ajoutée au job relit tout l'historique à chaque exécution. | R1 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
+| Sur PR et push, l'action ne lit pas tout l'historique. Au TP 3C, une étape ajoutée au job relit tout l'historique à chaque exécution. | R1 | Corrigé sur `fix/securite`, validé en CI (PR #46), à fusionner. |
 | `gitleaks dir` signale encore le faux positif de `RAPPORT.md` : l'empreinte ignorée ne vaut que pour le scan de l'historique. | | Accepté ; `gitleaks git` sort en 0. |
-| Injection SQL et `yaml.load` non sûr dans `app/routes.py` : corrigés au TP 3C. | R4 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
-| `wsgi.py` : `debug=True` et écoute sur `0.0.0.0` : corrigés au TP 3C. | R4 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
-| Contrôle bandit automatisé ajouté au TP 3B ; le code corrigé au TP 3C le passe. | R4 | Corrigé sur `fix/securite`, à valider en CI et à fusionner. |
+| Injection SQL et `yaml.load` non sûr dans `app/routes.py` : corrigés au TP 3C. | R4 | Corrigé sur `fix/securite`, validé en CI (PR #46), à fusionner. |
+| `wsgi.py` : `debug=True` et écoute sur `0.0.0.0` : corrigés au TP 3C. | R4 | Corrigé sur `fix/securite`, validé en CI (PR #46), à fusionner. |
+| Contrôle bandit automatisé ajouté au TP 3B ; le code corrigé au TP 3C le passe. | R4 | Corrigé sur `fix/securite`, validé en CI (PR #46), à fusionner. |
 | La revue par une personne distincte n'est pas exigée (dépôt solo). | R2 | Exiger une approbation avec un binôme. |
 | Déploiement avec le secret d'environnement réel vérifié : run CD `46868118012` (commit `e68b0e0`) réussi, `SECRET_KEY: ***` dans le journal de production, `/health` → version `sha-e68b0e0`. Approbation par le compte `adam-benyekkou`, seul relecteur. | R7 | Clos. La séparation auteur/relecteur (R2) reste absente. |
 | Dependabot a ouvert les PR #34 à #44, non fusionnées. | | Montées de sécurité reprises à la main au TP 3C ; les autres restent à évaluer. |
@@ -575,6 +575,14 @@ Expiration vérifiée avec Trivy 0.76.2 sur `python:3.12-slim`, en ignorant la C
 | R10 Journaux et preuves conservés 90 jours | Rétention GitHub à 90 jours ; `retention-days: 90` sur le SBOM | Réglage du dépôt ; `security.yml` | Réglage lu par l'API (`days: 90`) ; extraits dans `docs/preuves/` | 90 jours est le maximum du dépôt et un administrateur peut supprimer un run. Proposition : archivage externe non modifiable. |
 
 Bonus (CodeQL, signature cosign, règle Semgrep personnalisée) : non réalisés.
+
+### TP 3C : pipeline vert sur la PR #46
+
+Run `Security` `46919575740`, commit `81c1216` : les 7 checks requis réussissent. L'étape gitleaks sur tout l'historique lit 84 commits sans fuite (hors empreintes ignorées), bandit ne remonte aucune anomalie moyenne ou supérieure, pip-audit aucune vulnérabilité connue, Semgrep aucun résultat. Le SBOM est archivé jusqu'au 2027-03-02.
+
+![Checks de la PR #46](docs/captures/tp3c-pipeline-vert.png)
+
+La PR #46 contient aussi les commits du TP 3B (PR #45). Elle n'est pas fusionnée : `main` et l'application déployée ne portent pas encore ces corrections.
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
 
