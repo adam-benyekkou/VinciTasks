@@ -2,6 +2,7 @@
 import runpy
 from pathlib import Path
 
+import yaml
 from flask import Flask
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,3 +50,9 @@ def test_dev_server_is_local_and_without_debug(monkeypatch, tmp_path):
     assert len(calls) == 1
     assert not calls[0].get("debug", False)
     assert calls[0].get("host", "127.0.0.1") == "127.0.0.1"
+
+
+def test_dependabot_waits_before_proposing_new_releases():
+    config = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
+    for update in config["updates"]:
+        assert update.get("cooldown", {}).get("default-days", 0) >= 7, update["package-ecosystem"]
