@@ -1,0 +1,60 @@
+name: DAST
+on:
+  # Le CD ne tourne que sur push main et tags v* : le commit scanné est donc du code déjà revu.
+  workflow_run:
+    workflows: [CD]
+    types: [completed]
+  workflow_dispatch:
+permissions: {}
+# Seul le scan de la version la plus récente compte.
+concurrency:
+  group: dast
+  cancel-in-progress: true
+jobs:
+  zap:
+    name: DAST (ZAP baseline)
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # workflow_run s'exécute sur main : on scanne le commit que le CD vient de livrer.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      # Lecture seule du cache écrit par le CD sur le même commit.
+      - name: Construire l'image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          load: true
+          tags: vincitasks:dast
+          cache-from: type=gha
+      - name: Démarrer l'application (recette simulée)
+        run: |
+          bash scripts/deploy.sh recette vincitasks:dast
+          bash scripts/smoke-test.sh dev
+      - name: Créer une tâche de test
+        run: >
+          curl -fsS -X POST -H 'Content-Type: application/json'
+          -d '{"title":"Tâche de recette DAST"}' http://localhost:8000/tasks
+      - name: Scan baseline ZAP
+        run: |
+          chmod a+w "$PWD"
+          docker run --rm --network host -v "$PWD:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t http://localhost:8000/tasks -c zap-rules.tsv \
+            -r zap-rapport.html -J zap-rapport.json -I
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: zap-rapport-${{ github.event.workflow_run.head_sha || github.sha }}
+          path: |
+            zap-rapport.html
+            zap-rapport.json
+          if-no-files-found: warn
+          retention-days: 90
