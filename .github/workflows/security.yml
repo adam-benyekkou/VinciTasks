@@ -116,16 +116,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-      # Cache de couches partagé avec le CD (même Dockerfile) : seules les couches modifiées sont reconstruites.
+      # Pas de buildx ni de cache gha : mesuré au TP 4, leur mise en place (~10 s) dépasse le gain sur cette petite image.
       - name: Construire l'image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          load: true
-          tags: vincitasks:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: docker build -t "vincitasks:${GITHUB_SHA}" .
       - name: Trivy (image)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
