@@ -761,6 +761,46 @@ Pour une vraie équipe :
 | R9 | Passe de « non couverte » à **partiellement couverte** : ZAP baseline sur l'application en recette simulée après chaque CD réussi, rapports archivés 90 jours. Limites : le scan arrive après la production, et il est passif. |
 | R4 | Le seuil « moyenne ou plus = bloquant » est aussi appliqué au DAST (10038 en FAIL). `tests/test_iast.py` s'ajoute aux contrôles de non-régression à chaque PR. |
 | R10 | Rapports ZAP conservés 90 jours (`retention-days: 90`). |
+| R2 | Passe de « non couverte » à **couverte une fois le script appliqué** : une approbation par un tiers exigée sur `main`, deux relecteurs et auto-approbation interdite en production, vérifiés à chaque PR et chaque jour par le check requis `Gouvernance (R2)`. Voir la section suivante. |
+
+### R2 : revue par un tiers rétablie
+
+Pourquoi la limite existait : pendant l'exercice, le ruleset `main` exigeait une PR mais 0 approbation, et l'environnement `production` autorisait l'auto-approbation. GitHub interdit d'approuver sa propre PR : seul sur le dépôt, exiger une approbation aurait bloqué toute fusion. Ce choix servait uniquement à livrer vite pendant les TP. Il contredisait R2, et la matrice du jour 3 le notait comme « non couvert ».
+
+Branche `feat/r2-revue-obligatoire`. Les réglages GitHub sont décrits dans des fichiers versionnés et appliqués par un script, au lieu d'être cliqués dans l'interface :
+
+| Fichier | Rôle |
+|---|---|
+| `.github/protections/ruleset-main.json` | Définition complète du ruleset `main` : `deletion`, `non_fast_forward`, `required_signatures`, `pull_request` avec 1 approbation, `dismiss_stale_reviews_on_push` et `require_last_push_approval`, et 8 checks requis dont `Gouvernance (R2)`. Les paramètres déjà présents sur GitHub (`allowed_merge_methods`, `require_extra_approval_for_unattributed_changes`, `do_not_enforce_on_create`) sont repris : le PUT remplace le ruleset entier. |
+| `.github/protections/environnement-production.json` | `prevent_self_review: true`, `wait_timer: 0`, politiques de branches personnalisées : sur l'environnement existant, `main` et `v*` sont conservées (le script refuse un environnement sans politique). Les relecteurs sont injectés par le script. |
+| `scripts/appliquer-protections.sh` | Prend 2 à 6 logins (sinon usage et exit 2). **Avant toute écriture**, il vérifie que les identifiants sont distincts (`alice alice` ou `Alice alice` sont refusés), que chaque relecteur a l'accès en écriture, que `gouvernance.yml` est sur la branche par défaut (sans lui, le check requis ne serait jamais produit), que production a des politiques de branches, et qu'un seul ruleset porte le nom `main`. Il écrit ensuite l'environnement, puis le ruleset (PUT s'il existe, POST sinon) : si l'environnement échoue, le check n'est pas encore exigé. Il affiche enfin les règles actives. `REPO` peut être surchargé. Requiert `gh` et `jq`. |
+| `.github/workflows/gouvernance.yml` | Job `Gouvernance (R2)` sur push, PR, chaque jour à 5 h 30 UTC et à la demande. Il échoue si `main` exige moins d'une approbation, si `require_last_push_approval` ou `dismiss_stale_reviews_on_push` ne valent pas `true`, si production a moins de deux relecteurs ou si `prevent_self_review` n'est pas activé. Lecture seule (`contents: read`, `actions: read`), sans checkout. Le passage quotidien détecte un réglage modifié dans l'interface, qui ne déclenche aucun push. |
+| `tests/test_gouvernance.py` | Vérifie dans les JSON versionnés : au moins une approbation, approbation fraîche par un tiers, aucun contournement, `enforcement: active`, check `Gouvernance (R2)` requis, `prevent_self_review` en production. |
+
+Vérifications :
+
+- `pytest -q` : 46 passés ; `ruff check .` : OK ; `bash -n` : OK ; actionlint : OK.
+- Sur la PR #49, le job lancé par GitHub avec le vrai `GITHUB_TOKEN` (run `47092395498`) lit les deux API sans erreur de droits et échoue pour les raisons attendues : 0 approbation, 1 relecteur, auto-approbation permise. Rejoué en local après l'ajout des deux booléens, il signale aussi `require_last_push_approval: false`.
+- Le script a été testé avec un faux `gh` qui n'appelle pas GitHub, sur neuf cas. Nominal : PUT de l'environnement, puis PUT du ruleset. Ruleset absent : POST. Dans cinq cas, il s'arrête sans aucune écriture : relecteurs en double, y compris en changeant la casse ; relecteur en lecture seule ; workflow absent ; aucune politique de branche. Si le PUT de l'environnement échoue, le ruleset n'est pas touché. Avec un seul login, il sort en exit 2.
+- Revue Paladin du premier commit : 8 constats, tous retenus. Doublons, ordre des écritures et workflow absent sont corrigés dans le script ; la dérive des deux booléens est corrigée dans le job ; les autres points sont décrits ci-dessous.
+
+Ordre d'application :
+
+1. Fusionner la PR. Le check `Gouvernance (R2)` y est rouge, ce qui est attendu : il n'est pas encore requis, et il constate l'écart.
+2. Donner l'accès en écriture aux relecteurs, installer `jq`, puis lancer `scripts/appliquer-protections.sh <relecteur1> <relecteur2>`. Le script s'arrête avant toute modification si une précondition manque.
+3. Relancer `Gouvernance` (`gh workflow run gouvernance.yml --ref main`) : le job repasse au vert. Il est désormais requis, et chaque PR vers `main` doit être approuvée par une autre personne que l'auteur du dernier push.
+4. Mettre à jour les PR déjà ouvertes (Dependabot #35 à #40, #43, #44) avec `@dependabot rebase` ou « Update branch ». Sans nouveau run, le check requis `Gouvernance (R2)` y reste attendu.
+
+Limites restantes :
+
+- `require_code_owner_review` reste désactivé tant que `CODEOWNERS` ne liste qu'un compte : ce propriétaire unique ne pourrait pas approuver ses propres PR.
+- L'environnement `production` a `can_admins_bypass: true` : un administrateur peut déployer sans approbation. L'API REST ne permet pas de modifier ce réglage (absent des paramètres du PUT) : il faut le désactiver dans l'interface (Settings › Environments › production).
+- Avec seulement deux comptes en écriture, A et B, deux situations bloquent :
+  - un déploiement ou un rollback lancé par A ne peut être approuvé que par B ;
+  - sur une PR de A dont B a fait le dernier push, aucun des deux ne peut approuver avant un nouveau push de A.
+  Il faut au moins trois comptes en écriture.
+- Sur une PR, le job exécute la version de `gouvernance.yml` proposée par la PR : une PR qui le viderait garderait un check vert. Seule la revue humaine l'arrête ; `require_code_owner_review` sur `/.github/workflows/`, avec un second propriétaire, réduirait ce risque.
+- `can_admins_bypass` n'est pas contrôlé par le job : il ne peut pas être corrigé par le script.
 
 ## Convention de nommage des branches
 
