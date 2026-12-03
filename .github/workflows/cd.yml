@@ -12,6 +12,7 @@ jobs:
   image:
     name: Image (ghcr.io)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       version: ${{ steps.meta.outputs.version }}
       digest: ${{ steps.build.outputs.digest }}
@@ -56,6 +57,7 @@ jobs:
     name: Déploiement recette
     needs: image
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment: recette
     permissions:
       contents: read
@@ -82,6 +84,7 @@ jobs:
     name: Déploiement production
     needs: [image, deploy-recette]
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment: production
     permissions:
       contents: read

@@ -12,6 +12,7 @@ jobs:
   secrets:
     name: Secrets (gitleaks)
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -37,6 +38,7 @@ jobs:
   sast:
     name: sast
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
@@ -58,6 +60,7 @@ jobs:
   bandit:
     name: bandit
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
@@ -73,6 +76,7 @@ jobs:
   sca:
     name: sca
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -101,6 +105,7 @@ jobs:
   image:
     name: image
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
