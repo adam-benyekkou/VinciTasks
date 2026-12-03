@@ -586,6 +586,182 @@ La PR #46 contient aussi les commits du TP 3B (PR #45). Elle n'est pas fusionné
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
 
+Branches `ci/tp4-dast-performance` (PR #47, fusionnée) et `docs/tp4-rapport` (PR #48). Ressources du TP (`scripts/dora.py`, `tests/test_iast.py`, `zap-rules.tsv`) copiées depuis `Ressources_TP4.zip` sans modification, sauf `zap-rules.tsv` complété ci-dessous. Les images de `docs/captures/tp4-*.png` sont des rendus des journaux réels de `docs/preuves/tp4-*`, pas des captures d'écran.
+
+Mise à jour depuis le jour 3 : la PR #46 est fusionnée (`d782871`) et son déploiement en production (run CD `46920785950`) a été approuvé le 2026-12-03.
+
+### TP 4 : DAST avec OWASP ZAP (étape 1)
+
+`.github/workflows/dast.yml` :
+
+- déclencheurs `workflow_run` (workflow `CD`, `types: [completed]`) et `workflow_dispatch` ; le job ne tourne que si `github.event.workflow_run.conclusion == 'success'` ou en lancement manuel ;
+- recette simulée sur le runner, comme au jour 2 : construction de l'image du commit livré par le CD (`head_sha`), `scripts/deploy.sh recette`, test de fumée, puis création d'une tâche par `POST /tasks` ;
+- scan `zap-baseline.py` avec la commande du sujet ; l'image ZAP est épinglée par digest (`ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1…`), comme les autres dépendances du pipeline ;
+- `zap-rapport.html` et `zap-rapport.json` archivés avec `if: always()`, 90 jours (R10) ;
+- `permissions: contents: read`, `persist-credentials: false`, `timeout-minutes: 15`.
+
+`workflow_run` et `workflow_dispatch` ne fonctionnent qu'une fois le fichier présent sur `main` : avant la fusion, le scan a été rejoué en local avec la même commande, sur l'image construite depuis `main` (`d782871`).
+
+Résultat avant correction : exit 1, une alerte bloquante.
+
+![ZAP avant correction](docs/captures/tp4-zap-avant.png)
+
+Décision pour chaque alerte (`zap-rules.tsv`, séparateurs vérifiés avec `cat -A` : `^I`) :
+
+| Règle ZAP | Risque ZAP | Où | Décision | Justification |
+|---|---|---|---|---|
+| 10021 X-Content-Type-Options absent | Faible | `/tasks` | **FAIL** (inchangé) | Sans `nosniff`, un navigateur peut interpréter une réponse JSON contenant un titre de tâche comme du HTML ou du script. Correction triviale : aucune raison de tolérer. |
+| 10038 CSP absente | Moyen | `/` (404) | **FAIL** (WARN dans le fichier fourni) | Risque moyen : R4 rend bloquantes les anomalies de sévérité moyenne ou supérieure, on applique le même seuil au DAST. `default-src 'none'` ne casse rien sur une API JSON. |
+| 10063 Permissions-Policy absente | Faible | 404 | WARN | L'API n'utilise aucune fonction du navigateur (caméra, géolocalisation) : peu d'impact. Visible dans chaque rapport, sans bloquer. |
+| 90004 Cross-Origin-Resource-Policy absent | Faible | `/tasks` | WARN | Protège contre la lecture inter-origines de la réponse (Spectre). Faible tant que l'API n'a ni authentification ni données personnelles ; à passer en FAIL si une authentification par cookie arrive. |
+| 10055 CSP sans directive de repli | Faible | 404 | WARN | Apparue après la correction : `frame-ancestors` et `form-action` n'héritent pas de `default-src`. Piste : `frame-ancestors 'none'`. |
+| 10049 Contenu stockable en cache | Info | toutes | IGNORE (inchangé) | Information. `Cache-Control: no-store` traite le fond (aucune réponse mise en cache). |
+
+Limites :
+
+- **R9 n'est que partiellement couverte.** Le CD se termine après le job `deploy-production` : un DAST déclenché sur `completed` arrive après la mise en production, alors que R9 l'exige avant. Proposition : déplacer le scan dans `cd.yml`, en job entre `deploy-recette` et `deploy-production` (`needs`), sur l'application de recette.
+- Le scan baseline est passif : il observe les réponses sans attaquer. Une injection SQL ou un YAML malveillant ne serait pas trouvé. Le spider ne découvre que `/tasks` et les pages 404 : `/tasks/search` et `/tasks/import` ne sont pas visités. Proposition : `zap-api-scan.py` à partir d'une description OpenAPI de l'API, en recette.
+
+### TP 4 : corriger et protéger (étape 2)
+
+Test d'abord : `tests/test_en_tetes.py` vérifie les trois en-têtes sur sept routes (200 et 404) et sur une erreur de validation (400). Avant correction, les 8 cas échouent : seuls `Content-Type` et `Content-Length` sont présents.
+
+![Test des en-têtes avant correction](docs/captures/tp4-en-tetes-echec.png)
+
+Correction dans `app/__init__.py`, fonction `@app.after_request` qui ajoute `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` et `Cache-Control: no-store` à toute réponse, erreurs comprises. Puis les 8 cas passent, `curl -sI` sur le conteneur montre les en-têtes, et le scan ZAP rejoué sur l'image corrigée sort en exit 0 : 0 FAIL, 3 WARN, 64 PASS.
+
+![Test des en-têtes après correction](docs/captures/tp4-en-tetes-succes.png)
+
+![ZAP après correction](docs/captures/tp4-zap-apres.png)
+
+Sur GitHub, après la fusion de la PR #47 (`cfdca57`) :
+
+- run `47087192698` (`workflow_dispatch` sur `main`) : succès en 84 s, 0 FAIL, 3 WARN, 64 PASS, mêmes alertes qu'en local ;
+- run `47087671423` (`workflow_run`) : déclenché automatiquement par la fin du CD `47087069105` après approbation de la production, succès en 95 s. La chaîne CD → DAST fonctionne sans intervention ;
+- artefact `zap-rapport-cfdca57…` (HTML et JSON), conservé jusqu'au 2027-03-03.
+
+![DAST sur GitHub](docs/captures/tp4-dast-github.png)
+
+### TP 4 : IAST pédagogique (étape 3)
+
+Fonctionnement de `tests/test_iast.py` :
+
+1. Puits instrumenté : la fixture remplace `routes.get_db` par une `SondeConnexion` qui intercepte chaque `execute(sql, params)` avant de le transmettre à SQLite.
+2. Marqueur : chaque entrée utilisateur envoyée contient la chaîne `ZZTAINTZZ`.
+3. Flux : si le marqueur apparaît dans le texte SQL, la donnée est passée de la requête HTTP à la requête SQL sans paramétrage ; s'il n'apparaît que dans `params`, la requête est paramétrée.
+4. Le test rejoue trois entrées (`POST /tasks`, `GET /tasks/search`, `POST /tasks/import`) et échoue dès qu'une alerte est enregistrée.
+
+Échec sur le code de départ : worktree détaché sur le premier commit (`9e5a3f8`), `test_iast.py` copié, `pytest tests/test_iast.py`. La recherche est signalée : `SELECT * FROM tasks WHERE title LIKE '%ZZTAINTZZ%'`.
+
+![IAST sur le premier commit](docs/captures/tp4-iast-echec.png)
+
+Succès sur le code corrigé au jour 3 (`d782871`, requête `LIKE ?`) : 3 passés.
+
+![IAST sur le code corrigé](docs/captures/tp4-iast-succes.png)
+
+Ce que ce test ne peut pas détecter :
+
+- **La désérialisation YAML** (`yaml.load(..., Loader=yaml.Loader)` du code de départ). Le test passe sur `/tasks/import` dans le journal d'échec ci-dessus : le titre arrive en paramètre lié, et le danger se trouve dans `yaml.load`, un puits que la sonde n'observe pas. Il en va de même pour `os.system`, `eval` et les fichiers.
+- **La configuration** : `debug=True`, écoute sur `0.0.0.0`, secrets en dur, dépendances vulnérables, en-têtes absents. Rien de cela ne passe par `execute()`.
+- **Ce qui n'est pas exercé** : l'IAST ne voit que les chemins parcourus par les tests. Une route sans test, ou une injection de second ordre (valeur stockée proprement, puis concaténée ailleurs), n'est pas vue.
+- **Les transformations du marqueur** : s'il est encodé, tronqué ou mis en minuscules avant la requête, la recherche exacte de `ZZTAINTZZ` ne le trouve plus.
+- **Les défauts de logique** : absence d'authentification, accès aux tâches d'autrui (IDOR), déni de service par un YAML imbriqué. Aucun ne laisse de trace dans le SQL.
+
+### TP 4 : performance du pipeline (étape 4)
+
+Mesure : temps effectif des jobs, du début du premier à la fin du dernier, relevé par `gh run view --json jobs`. Pour le CD, l'attente d'approbation de la production est exclue : le run `46868118012` affiche 14 042 s de bout en bout, mais 62 s d'exécution. Durées avant : 8 derniers runs de chaque workflow (`docs/preuves/tp4-durees-avant.txt`).
+
+Optimisations appliquées :
+
+1. **`timeout-minutes` sur les 13 jobs**, de 5 à 15 minutes selon le job (5 à 10 fois sa durée observée). Ce n'est pas un gain de durée : un job bloqué, par exemple un test de fumée qui attend un conteneur jamais prêt, est arrêté au lieu de consommer jusqu'à 6 h de runner.
+2. **`concurrency` sur Security**, comme la CI : sur une PR, un nouveau push annule le scan devenu obsolète ; sur `main`, jamais (chaque fusion doit être scannée). Preuve sur la PR #48 : deux pushes à quelques secondes d'intervalle, les runs CI et Security du premier commit (`9f10712`) sont `cancelled`, seuls ceux de `3935d0b` vont au bout (`docs/preuves/tp4-concurrency.log`).
+3. **Cache de couches Docker dans le CD** : dans le `Dockerfile`, `ARG APP_VERSION` était déclaré avant `apt-get`. La valeur d'un ARG entre dans la clé de cache des `RUN` suivants : chaque nouvelle version reconstruisait donc `apt-get` et `useradd`, malgré le cache `type=gha` du CD. Déplacé juste avant `COPY app`, il n'invalide plus que les dernières couches. Vérifié en local : `--build-arg APP_VERSION=9.9.10` après `9.9.9` affiche `CACHED` pour `useradd` et la suite.
+
+Optimisation essayée puis retirée : **cache `type=gha` dans les jobs `image` (Security) et DAST** (PR #47). Le cache fonctionnait (toutes les couches `CACHED`), mais le job `image` est passé de 31-53 s à 47-68 s sur cinq runs. Par étape : la construction prend 8 à 13 s avec `docker build` et 9 à 11 s avec buildx et cache chaud ; `setup-buildx` ajoute 5 à 8 s, son nettoyage 4 à 7 s, et l'export vers le démon Docker environ 7 s. Pour une image qui installe six paquets pip et un paquet apt, il n'y a presque rien à mettre en cache : retour à `docker build` (PR #48), et le job `image` repasse à 41 s.
+
+| Workflow | Durée avant (8 runs, médiane et plage) | Optimisation | Durée après |
+|---|---|---|---|
+| CI | 56 s (36 à 76) | `timeout-minutes` sur les 2 jobs ; `concurrency` déjà présente, annulation prouvée sur la PR #48 | 30 à 38 s (3 runs). Contenu des jobs inchangé : l'écart vient surtout des runners et de la file d'attente, pas d'un gain réel. |
+| Security | 53 s (44 à 75) ; job `image` 31 à 53 s | `concurrency` sur PR, `timeout-minutes` sur les 5 jobs ; cache buildx essayé puis retiré | Avec buildx : 56 s (48 à 69, 5 runs), `image` 47 à 68 s. Sans buildx : 41 s, `image` 41 s (run `47088283286`). Le chemin critique est maintenant `image` et `sast` (~36-41 s). |
+| CD | 64 s (55 à 80), approbation exclue | `ARG APP_VERSION` déplacé (cache `apt-get` conservé d'une version à l'autre), `timeout-minutes` sur les 3 jobs | 64 s (run `47087069105`). Un seul run : le gain sur `apt-get` (quelques secondes) ne se distingue pas du bruit. |
+| DAST | n'existait pas | `timeout-minutes: 15`, `concurrency` | 84 et 95 s (avec buildx) ; le téléchargement de l'image ZAP (~1,5 Go) domine. |
+
+Lecture honnête : aucun workflow ne dépassait 1 min 20 s. Les optimisations retenues portent surtout sur la robustesse (un job bloqué s'arrête au lieu de tourner 6 h) et sur le gaspillage (les runs obsolètes sont annulés), pas sur la durée ressentie. La principale leçon est de mesurer avant de garder : le cache, présenté comme une optimisation, ralentissait ici le pipeline. Piste pour le DAST : mettre l'image ZAP en cache, ou utiliser un runner où elle est déjà présente.
+
+Optimisations écartées :
+
+- **`paths-ignore` (docs, README) sur CI et Security** : leurs jobs sont des checks requis du ruleset `main`. Une PR qui ne toucherait que `RAPPORT.md` ne déclencherait aucun run ; les checks resteraient « Expected — Waiting for status » et la PR ne pourrait jamais être fusionnée. Il faudrait un job « toujours vert » de remplacement, ce qui affaiblirait le contrôle.
+- **Scan complet de l'historique la nuit plutôt qu'à chaque PR** : l'étape gitleaks sur tout l'historique dure environ 5 s, dans un job (11 à 22 s) qui n'est pas sur le chemin critique (`image` et `sast`, 35 à 55 s). Gain nul sur la durée ressentie, contre un contrôle R1 affaibli sur les PR, là où l'action gitleaks ne lit que les 30 premiers commits.
+
+### TP 4 : indicateurs DORA et SLO (étape 5)
+
+```
+$ python scripts/dora.py --jours 7
+=== Indicateurs DORA sur 7 jours ===
+Fréquence de déploiement : 23, soit 3.29 par jour
+Délai de mise en production : médiane 1.4 min
+Taux d'échec des changements : 4 % (1 rollback(s))
+Temps de restauration (rollback) : médiane 1.0 min
+
+=== Performance de la CI (92 exécutions) ===
+Durée médiane : 0.7 min, p95 : 1.1 min
+Taux de succès : 96 %
+SLO 95 % des CI < 10 min : respecté
+```
+
+![Sortie de dora.py](docs/captures/tp4-dora.png)
+
+Hypothèses du script, confrontées aux runs réels de la semaine :
+
+| Indicateur | Hypothèse du script | Ce qu'elle donne ici | Réaliste ? |
+|---|---|---|---|
+| Fréquence de déploiement | Un déploiement = un run `cd.yml` réussi | 23, dont seulement **11 jusqu'à la production** : 11 runs du 1er décembre au matin ne faisaient que construire l'image (les environnements n'existaient pas encore), et le commit `175dad9` est compté deux fois (push sur `main` et tag `v1.0.0`). | Non : il compte des exécutions de pipeline, pas des mises en production. |
+| Délai de mise en production | Date du commit → fin du run CD | La date de commit d'un merge est celle de la fusion : on mesure fusion → fin du CD, pas premier commit → production. L'attente d'approbation de 4 h du run `46868118012` est noyée dans la médiane. | Partiellement : il oublie le temps de revue, qui est souvent le plus long. |
+| Taux d'échec des changements | (CD en échec + rollbacks) / CD | 0 CD en échec, 1 rollback : un exercice du TP 2C, pas un incident. Un CD qui échoue pour une raison d'infrastructure compterait comme un changement défaillant. | Non : un changement défaillant est un changement qui dégrade la production, pas un pipeline rouge. |
+| Temps de restauration | Durée du run `rollback.yml` | 1 min, sans compter la détection ni la décision. | Non : on mesure l'outil, pas l'incident. |
+| CI et SLO | `updatedAt - createdAt` de chaque run CI | Les 92 runs incluent ceux de Dependabot et l'attente en file du runner ; les runs annulés comptent comme des non-succès. | Acceptable pour un SLO de durée ; le taux de succès mélange échecs voulus, annulations et vrais échecs. |
+
+Pour une vraie équipe :
+
+- compter les déploiements via l'API GitHub Deployments, sur l'environnement `production` uniquement, un par SHA ;
+- mesurer le délai depuis le premier commit de la PR ;
+- définir l'échec par un incident tracé (rollback, hotfix, revert ou ticket d'incident lié au déploiement) ;
+- mesurer la restauration de l'alerte de supervision au retour à la normale ;
+- exclure les bots et les annulations ;
+- calculer sur 30 à 90 jours : sept jours d'un projet de TP mélangent exercices et changements réels.
+
+### TP 4 : analyse de cause d'un échec (étape 6)
+
+**Symptôme.** Workflow `Release Please`, job `Release Please`, étape `googleapis/release-please-action`, en échec sur chaque push vers `main` depuis le 2026-12-02 (runs `46868118008` et `46920785485`) : `release-please failed: GitHub Actions is not permitted to create or approve pull requests.` L'outil a trouvé 32 commits à publier et créé la branche `release-please--branches--main--components--vincitasks`, mais GitHub refuse l'ouverture de la PR de release.
+
+![Échec Release Please](docs/captures/tp4-release-please-echec.png)
+
+**Composant défaillant** : configuration (réglage du dépôt et jeton), pas le code ni l'outil.
+
+**Cinq pourquoi :**
+
+1. Pourquoi le job échoue-t-il ? L'appel `POST /pulls` qui crée la PR de release est refusé.
+2. Pourquoi est-il refusé ? Il est fait avec `GITHUB_TOKEN`, et le dépôt interdit aux Actions de créer des PR (`can_approve_pull_request_reviews: false`).
+3. Pourquoi avec `GITHUB_TOKEN` ? Le workflow utilisait `secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN` et le secret `RELEASE_PLEASE_TOKEN` n'a jamais été créé : le repli s'est fait sans aucun message.
+4. Pourquoi cela n'a-t-il pas été vu plus tôt ? Tant que `main` ne contenait que des commits `docs`, `ci` ou `chore`, Release Please n'avait rien à publier et ne tentait pas d'ouvrir de PR : les runs étaient verts sans avoir rien fait. Le premier commit `fix:` a révélé la panne.
+5. Pourquoi ce vert vide a-t-il suffi ? L'intégration a été validée sur la couleur du run, pas sur son effet attendu (une PR de release ouverte), et elle dépend d'un réglage et d'un secret qui ne sont pas versionnés et que rien ne vérifie.
+
+**Cause principale** : une dépendance à une configuration hors du dépôt (secret et réglage), masquée par un repli silencieux et validée sur un succès qui n'avait rien exercé.
+
+**Correction et contrôle :**
+
+- Contrôle ajouté dans `release-please.yml` : une étape préalable échoue avec un message explicite si `RELEASE_PLEASE_TOKEN` est absent, et le repli `|| secrets.GITHUB_TOKEN` est supprimé. La panne apparaît au premier push qui suit l'ajout du workflow, avec sa cause, au lieu de surgir des jours plus tard sur une erreur d'API. Constaté sur `main` après la fusion de la PR #47 (run `47087068682`) : `Secret RELEASE_PLEASE_TOKEN absent : GITHUB_TOKEN ne peut pas ouvrir la PR de release, et une PR ouverte par lui ne déclencherait pas les checks requis.`
+- Correction de fond, à faire par le propriétaire du dépôt : créer un jeton à granularité fine limité à ce dépôt (`contents` et `pull-requests` en écriture, expiration courte) et l'enregistrer en secret `RELEASE_PLEASE_TOKEN`. Autoriser plutôt les Actions à créer des PR ne suffirait pas : une PR ouverte par `GITHUB_TOKEN` ne déclenche aucun workflow, donc les checks requis de `main` ne partiraient jamais et la PR de release resterait bloquée.
+- Leçon générale : valider une intégration en déclenchant son cas réel. Ici, un commit `fix:` sur une branche de test aurait révélé la panne dès le TP 2.
+
+### TP 4 : matrice PSSI, mise à jour
+
+| Règle | Changement au jour 4 |
+|---|---|
+| R9 | Passe de « non couverte » à **partiellement couverte** : ZAP baseline sur l'application en recette simulée après chaque CD réussi, rapports archivés 90 jours. Limites : le scan arrive après la production, et il est passif. |
+| R4 | Le seuil « moyenne ou plus = bloquant » est aussi appliqué au DAST (10038 en FAIL). `tests/test_iast.py` s'ajoute aux contrôles de non-régression à chaque PR. |
+| R10 | Rapports ZAP conservés 90 jours (`retention-days: 90`). |
+
 ## Convention de nommage des branches
 
 Les branches suivent `<type>/tp<N>-<sujet>` : le type (`feat`, `fix`, `ci`, `chore`, `docs`) reste en préfixe, comme pour les commits, et `tp1` ou `tp2` indique le TP concerné. Elles ont été renommées après coup, en local et à distance (chaque SHA vérifié avant de supprimer l'ancien nom distant). Les PR déjà fusionnées gardent l'ancien nom de branche dans leur historique GitHub.
