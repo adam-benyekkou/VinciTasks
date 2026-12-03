@@ -1,0 +1,20 @@
+# Durées après optimisation (runs postérieurs à 88c7f9d), relevées le 2026-12-03 via gh run view --json jobs
+47086306425 pull_request      success  ci/tp4-dast-performance          38s  [Lint (ruff)=10s, Test (Python 3.12)=25s, Test (Python 3.11)=11s]
+== ci.yml : 1 runs, médiane 38s, max 38s, min 38s
+47087068526 push              success  main                             30s  [Lint (ruff)=9s, Test (Python 3.11)=18s, Test (Python 3.12)=14s]
+== ci.yml : 1 runs, médiane 30s, max 30s, min 30s
+
+47087038377 workflow_dispatch success  ci/tp4-dast-performance          59s  [Secrets (gitleaks)=13s, sca=31s, bandit=10s, sast=35s, image=59s]
+47086860416 workflow_dispatch success  ci/tp4-dast-performance          53s  [bandit=13s, image=52s, Secrets (gitleaks)=10s, sast=38s, sca=21s]
+47086627442 workflow_dispatch success  ci/tp4-dast-performance          69s  [Secrets (gitleaks)=9s, sca=40s, image=68s, bandit=19s, sast=41s]
+47086306530 pull_request      success  ci/tp4-dast-performance          48s  [sast=37s, sca=37s, bandit=9s, Secrets (gitleaks)=11s, image=47s]
+== security.yml : 4 runs, médiane 56s, max 69s, min 48s
+47087068890 push              success  main                             50s  [Secrets (gitleaks)=8s, sast=38s, sca=38s, bandit=18s, image=50s]
+== security.yml : 1 runs, médiane 50s, max 50s, min 50s
+
+47087069105 push              success  main                             64s  [Image (ghcr.io)=37s, Déploiement recette=13s, Déploiement production=14s]
+== cd.yml : 1 runs, médiane 64s, max 64s, min 64s
+
+47087671423 workflow_run      success  main                             95s  [DAST (ZAP baseline)=95s]
+47087192698 workflow_dispatch success  main                             84s  [DAST (ZAP baseline)=84s]
+== dast.yml : 2 runs, médiane 90s, max 95s, min 84s

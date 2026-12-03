@@ -1,0 +1,13 @@
+$ pytest tests/test_en_tetes.py -v   # après la correction
+============================= test session starts ==============================
+collecting ... collected 8 items
+tests/test_en_tetes.py::test_en_tetes_de_securite[get-/health-200] PASSED [ 12%]
+tests/test_en_tetes.py::test_en_tetes_de_securite[get-/tasks-200] PASSED [ 25%]
+tests/test_en_tetes.py::test_en_tetes_de_securite[get-/tasks/{id}-200] PASSED [ 37%]
+tests/test_en_tetes.py::test_en_tetes_de_securite[get-/tasks/search?q=x-200] PASSED [ 50%]
+tests/test_en_tetes.py::test_en_tetes_de_securite[post-/tasks/{id}/done-200] PASSED [ 62%]
+tests/test_en_tetes.py::test_en_tetes_de_securite[get-/tasks/999999-404] PASSED [ 75%]
+tests/test_en_tetes.py::test_en_tetes_de_securite[get-/route-inconnue-404] PASSED [ 87%]
+tests/test_en_tetes.py::test_en_tetes_sur_une_erreur_de_validation PASSED [100%]
+============================== 8 passed in 0.13s ===============================
+exit=0

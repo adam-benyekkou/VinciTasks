@@ -1,0 +1,10 @@
+$ git switch ci/tp4-dast-performance   # d782871, code corrigé du jour 3
+$ pytest tests/test_iast.py -v
+============================= test session starts ==============================
+collecting ... collected 3 items
+
+tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[post-/tasks-corps0] PASSED [ 33%]
+tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[get-/tasks/search?q=ZZTAINTZZ-None] PASSED [ 66%]
+tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[post-/tasks/import-- ZZTAINTZZ\n] PASSED [100%]
+
+============================== 3 passed in 0.06s ===============================

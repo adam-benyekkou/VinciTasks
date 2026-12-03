@@ -1,0 +1,11 @@
+$ curl -sI http://localhost:8000/tasks
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Thu, 03 Dec 2026 10:20:47 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 82
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'
+Cache-Control: no-store
+

@@ -1,0 +1,49 @@
+$ git switch --detach 9e5a3f8   # premier commit du dépôt, test_iast.py copié
+$ pytest tests/test_iast.py -v
+============================= test session starts ==============================
+collecting ... collected 3 items
+
+tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[post-/tasks-corps0] PASSED [ 33%]
+tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[get-/tasks/search?q=ZZTAINTZZ-None] FAILED [ 66%]
+tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[post-/tasks/import-- ZZTAINTZZ\n] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_aucune_entree_utilisateur_dans_le_sql[get-/tasks/search?q=ZZTAINTZZ-None] _
+
+client = <FlaskClient <Flask 'app'>>
+alertes_iast = ["SELECT * FROM tasks WHERE title LIKE '%ZZTAINTZZ%'"]
+methode = 'get', url = '/tasks/search?q=ZZTAINTZZ', corps = None
+
+    @pytest.mark.parametrize(
+        "methode, url, corps",
+        [
+            ("post", "/tasks", {"title": MARQUEUR}),
+            ("get", f"/tasks/search?q={MARQUEUR}", None),
+            ("post", "/tasks/import", f"- {MARQUEUR}\n"),
+        ],
+    )
+    def test_aucune_entree_utilisateur_dans_le_sql(client, alertes_iast, methode, url, corps):
+        appel = getattr(client, methode)
+        if isinstance(corps, dict):
+            appel(url, json=corps)
+        elif corps is not None:
+            appel(url, data=corps)
+        else:
+            appel(url)
+>       assert alertes_iast == [], f"Entrée non paramétrée détectée dans : {alertes_iast}"
+E       AssertionError: Entrée non paramétrée détectée dans : ["SELECT * FROM tasks WHERE title LIKE '%ZZTAINTZZ%'"]
+E       assert ["SELECT * FR...%ZZTAINTZZ%'"] == []
+E         
+E         Left contains one more item: "SELECT * FROM tasks WHERE title LIKE '%ZZTAINTZZ%'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "SELECT * FROM tasks WHERE title LIKE '%ZZTAINTZZ%'",
+E         + ]
+
+tests/test_iast.py:56: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_iast.py::test_aucune_entree_utilisateur_dans_le_sql[get-/tasks/search?q=ZZTAINTZZ-None]
+========================= 1 failed, 2 passed in 0.08s ==========================
+exit=1
