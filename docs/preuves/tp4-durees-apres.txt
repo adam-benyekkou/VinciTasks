@@ -18,3 +18,9 @@
 47087671423 workflow_run      success  main                             95s  [DAST (ZAP baseline)=95s]
 47087192698 workflow_dispatch success  main                             84s  [DAST (ZAP baseline)=84s]
 == dast.yml : 2 runs, médiane 90s, max 95s, min 84s
+
+# Après retrait de buildx dans image et DAST (commit 3935d0b)
+47088283286 pull_request      success  docs/tp4-rapport                 41s  [sast=36s, bandit=6s, sca=27s, image=41s, Secrets (gitleaks)=8s]
+== security.yml : 1 runs, médiane 41s, max 41s, min 41s
+47088283250 pull_request      success  docs/tp4-rapport                 31s  [Lint (ruff)=12s, Test (Python 3.11)=15s, Test (Python 3.12)=17s]
+== ci.yml : 1 runs, médiane 31s, max 31s, min 31s
