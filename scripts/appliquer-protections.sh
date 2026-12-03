@@ -39,6 +39,26 @@ for login in "$@"; do
   RELECTEURS="$(jq -c --argjson id "$id" '. + [{type: "User", id: $id}]' <<<"$RELECTEURS")"
 done
 
+# « alice alice » ou « Alice alice » donneraient un seul relecteur : le check requis resterait rouge.
+if [[ "$(jq 'map(.id) | unique | length' <<<"$RELECTEURS")" -lt 2 ]]; then
+  echo "KO : il faut au moins deux relecteurs distincts" >&2
+  exit 1
+fi
+
+# Sans ce workflow sur la branche par défaut, le check requis ne serait jamais produit.
+if ! gh api "repos/${REPO}/contents/.github/workflows/gouvernance.yml" >/dev/null 2>&1; then
+  echo "KO : gouvernance.yml absent de la branche par défaut de ${REPO} : fusionner d'abord" >&2
+  exit 1
+fi
+
+# custom_branch_policies sans aucune politique interdirait tout déploiement en production.
+POLITIQUES="$(gh api "repos/${REPO}/environments/production/deployment-branch-policies" \
+  --jq '.total_count')"
+if [[ "$POLITIQUES" -lt 1 ]]; then
+  echo "KO : aucune politique de branche sur production (attendu : main et v*)" >&2
+  exit 1
+fi
+
 NOM="$(jq -r '.name' "$RULESET")"
 ID="$(gh api --paginate "repos/${REPO}/rulesets" |
   jq -r --arg nom "$NOM" '.[] | select(.name == $nom and .target == "branch") | .id')"
@@ -47,6 +67,12 @@ if [[ "$(wc -w <<<"$ID")" -gt 1 ]]; then
   exit 1
 fi
 
+# Première écriture. Environnement d'abord : si son PUT échoue, le ruleset n'exige pas encore
+# un check que production ne peut pas satisfaire.
+jq --argjson relecteurs "$RELECTEURS" '.reviewers = $relecteurs' "$ENVIRONNEMENT" |
+  gh api -X PUT "repos/${REPO}/environments/production" --input - >/dev/null
+echo "Environnement production mis à jour"
+
 if [[ -n "$ID" ]]; then
   gh api -X PUT "repos/${REPO}/rulesets/${ID}" --input "$RULESET" >/dev/null
   echo "Ruleset ${NOM} (${ID}) mis à jour"
@@ -54,10 +80,6 @@ else
   ID="$(gh api -X POST "repos/${REPO}/rulesets" --input "$RULESET" --jq '.id')"
   echo "Ruleset ${NOM} créé (${ID})"
 fi
-
-jq --argjson relecteurs "$RELECTEURS" '.reviewers = $relecteurs' "$ENVIRONNEMENT" |
-  gh api -X PUT "repos/${REPO}/environments/production" --input - >/dev/null
-echo "Environnement production mis à jour"
 
 echo
 echo "Règles actives sur main :"
