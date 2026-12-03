@@ -16,10 +16,18 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      # Sans jeton dédié, l'échec n'apparaissait qu'au premier commit feat/fix, des jours plus tard.
+      - name: Vérifier le jeton de release
+        env:
+          JETON_PRESENT: ${{ secrets.RELEASE_PLEASE_TOKEN != '' }}
+        run: |
+          if [ "$JETON_PRESENT" != "true" ]; then
+            echo "::error::Secret RELEASE_PLEASE_TOKEN absent : GITHUB_TOKEN ne peut pas ouvrir la PR de release, et une PR ouverte par lui ne déclencherait pas les checks requis."
+            exit 1
+          fi
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
         with:
-          # Un PAT est nécessaire pour que la PR de release déclenche la CI.
-          # Sans secret, GITHUB_TOKEN fonctionne mais les checks ne partent pas.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          # PAT à droits limités (contents, pull-requests) : la PR de release doit déclencher la CI.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
