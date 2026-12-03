@@ -1,0 +1,31 @@
+# Durées de référence (avant optimisation), relevées le 2026-12-03 via gh run view --json jobs
+46921301610 pull_request      success  dependabot/pip/gunicorn-27.0.1   41s  [Lint (ruff)=11s, Test (Python 3.12)=17s, Test (Python 3.11)=15s]
+46921277873 pull_request      success  dependabot/pip/pre-commit-4.7.   55s  [Lint (ruff)=22s, Test (Python 3.12)=25s, Test (Python 3.11)=18s]
+46921258750 pull_request      success  dependabot/pip/pytest-9.2.0      57s  [Lint (ruff)=10s, Test (Python 3.11)=28s, Test (Python 3.12)=22s]
+46921214317 pull_request      success  dependabot/github_actions/acti   62s  [Lint (ruff)=12s, Test (Python 3.11)=16s, Test (Python 3.12)=18s]
+46921208758 pull_request      success  dependabot/github_actions/dock   53s  [Lint (ruff)=25s, Test (Python 3.11)=13s, Test (Python 3.12)=15s]
+46921199575 pull_request      success  dependabot/github_actions/acti   36s  [Lint (ruff)=9s, Test (Python 3.12)=21s, Test (Python 3.11)=14s]
+46921192635 pull_request      success  dependabot/github_actions/acti   59s  [Lint (ruff)=13s, Test (Python 3.12)=25s, Test (Python 3.11)=13s]
+46921181369 pull_request      success  dependabot/github_actions/dock   76s  [Lint (ruff)=20s, Test (Python 3.12)=26s, Test (Python 3.11)=19s]
+== ci.yml : 8 runs, médiane 56s, max 76s, min 36s
+
+46921301686 pull_request      success  dependabot/pip/gunicorn-27.0.1   75s  [image=46s, sca=27s, sast=55s, Secrets (gitleaks)=17s, bandit=9s]
+46921278009 pull_request      success  dependabot/pip/pre-commit-4.7.   49s  [Secrets (gitleaks)=12s, bandit=11s, sast=37s, sca=35s, image=35s]
+46921258713 pull_request      success  dependabot/pip/pytest-9.2.0      53s  [sast=38s, Secrets (gitleaks)=11s, bandit=11s, image=38s, sca=20s]
+46921214815 pull_request      success  dependabot/github_actions/acti   53s  [image=46s, sca=33s, sast=38s, Secrets (gitleaks)=22s, bandit=8s]
+46921209292 pull_request      success  dependabot/github_actions/dock   57s  [image=31s, sast=38s, sca=34s, Secrets (gitleaks)=12s, bandit=20s]
+46921199564 pull_request      success  dependabot/github_actions/acti   50s  [bandit=9s, sast=35s, image=49s, sca=27s, Secrets (gitleaks)=20s]
+46921192563 pull_request      success  dependabot/github_actions/acti   44s  [bandit=10s, sca=39s, image=34s, Secrets (gitleaks)=15s, sast=43s]
+46921181436 pull_request      success  dependabot/github_actions/dock   53s  [sast=38s, Secrets (gitleaks)=18s, sca=26s, bandit=20s, image=53s]
+== security.yml : 8 runs, médiane 53s, max 75s, min 44s
+
+46868118012 push              success  main                             62s  [Image (ghcr.io)=39s, Déploiement recette=11s, Déploiement production=12s]
+46842838602 push              success  main                             55s  [Image (ghcr.io)=25s, Déploiement recette=15s, Déploiement production=15s]
+46684492592 push              success  main                             63s  [Image (ghcr.io)=32s, Déploiement recette=17s, Déploiement production=14s]
+46683333027 push              success  main                             63s  [Image (ghcr.io)=33s, Déploiement recette=10s, Déploiement production=20s]
+46677199073 push              success  main                             80s  [Version (tag semver)=7s, Image (ghcr.io)=39s, Déploiement recette=16s, Déploiement production=18s]
+46674742808 push              success  main                             64s  [Version (tag semver)=13s, Image (ghcr.io)=29s, Déploiement recette=11s, Déploiement production=11s]
+46673418012 push              success  main                             70s  [Version (tag semver)=5s, Image (ghcr.io)=37s, Déploiement recette=15s, Déploiement production=13s]
+46663681366 push              success  main                             69s  [Version (tag semver)=6s, Image (ghcr.io)=30s, Déploiement recette=11s, Déploiement production=22s]
+== cd.yml : 8 runs, médiane 64s, max 80s, min 55s
+

@@ -1,0 +1,12 @@
+$ python scripts/dora.py --jours 7
+=== Indicateurs DORA sur 7 jours ===
+Fréquence de déploiement : 23, soit 3.29 par jour
+Délai de mise en production : médiane 1.4 min
+Taux d'échec des changements : 4 % (1 rollback(s))
+Temps de restauration (rollback) : médiane 1.0 min
+
+=== Performance de la CI (92 exécutions) ===
+Durée médiane : 0.7 min, p95 : 1.1 min
+Taux de succès : 96 %
+SLO 95 % des CI < 10 min : respecté
+exit=0

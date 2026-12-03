@@ -1,0 +1,7 @@
+$ gh run list --workflow security.yml --branch docs/tp4-rapport
+47088283286  3935d0b  pull_request  completed  success
+47088244194  9f10712  pull_request  completed  cancelled
+
+$ gh run list --workflow ci.yml --branch docs/tp4-rapport
+47088283250  3935d0b  pull_request  completed  success
+47088244224  9f10712  pull_request  completed  cancelled

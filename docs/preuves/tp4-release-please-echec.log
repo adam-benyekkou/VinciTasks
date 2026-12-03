@@ -1,0 +1,207 @@
+$ gh run view 46868118008 --log-failed   # workflow Release Please, job Release Please, étape googleapis/release-please-action
+Release Please	UNKNOWN STEP	﻿2026-12-02T11:07:54.2502970Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {27c69e8d-d56a-4526-b8f5-7a57f76a06c3}
+Region: westus3
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261122.23.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: write
+Issues: write
+Metadata: read
+PullRequests: write
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071' (SHA:5c625bfb5d1ff62eadeeb3772007f7f66fdcf071)
+Complete job name: Release Please
+##[group]Run googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071
+with:
+  token: ***
+  config-file: release-please-config.json
+  manifest-file: .release-please-manifest.json
+  repo-url: adam-benyekkou/VinciTasks
+  github-api-url: https://api.github.com
+  github-graphql-url: https://api.github.com/graphql
+  fork: false
+  include-component-in-tag: false
+  skip-github-release: false
+  skip-github-pull-request: false
+  skip-labeling: false
+  changelog-host: https://github.com
+  versioning-strategy: default
+##[endgroup]
+Running release-please version: 17.3.0
+❯ Fetching release-please-config.json from branch main
+❯ Fetching .release-please-manifest.json from branch main
+✔ Building releases
+✔ Building strategies by path
+❯ .: simple
+❯ Fetching release-please-config.json from branch main
+❯ Fetching .release-please-manifest.json from branch main
+✔ Building pull requests
+✔ Building strategies by path
+❯ .: simple
+✔ Collecting release commit SHAs
+❯ release search depth: 400
+❯ Fetching releases with cursor undefined
+⚠ Expected 1 releases, only found 0
+⚠ Missing 1 paths: .
+❯ looking for tagName: v1.1.1
+❯ found: v1.1.1 bf6767df00b18407f2c5caac38864af61cbfce82
+❯ release for path: ., version: 1.1.1, sha: bf6767df00b18407f2c5caac38864af61cbfce82
+✔ Collecting commits since all latest releases
+❯ commit search depth: 500
+❯ Set(1) { 'bf6767df00b18407f2c5caac38864af61cbfce82' }
+❯ Fetching merge commits on branch main with cursor: undefined
+❯ Backfilling file list for commit: e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1
+❯ Found 12 files
+❯ Backfilling file list for commit: cdab72fdd1714f8eddd44e7f3c7795aba5eedca8
+❯ Found 1 files
+❯ Backfilling file list for commit: 11112791ab31992b177a656a0fb1f0a3d3daeb3a
+❯ Found 2 files
+❯ Backfilling file list for commit: c7805defd7355d3cebc1494f44fed5b1d1659966
+❯ Found 1 files
+❯ Backfilling file list for commit: 9169b8d17c09c856f9629d56b1a61623518f43ab
+❯ Found 2 files
+❯ Backfilling file list for commit: b526cbf89ecaa4134cc249c0cd2b180024eda5b5
+❯ Found 2 files
+❯ Backfilling file list for commit: af586f82c559e55e937ee7fab7c56833ecf394c9
+❯ Found 1 files
+❯ Backfilling file list for commit: 6a72468223efd9db16aa131fa8d590bf117ded4c
+❯ Found 1 files
+❯ Backfilling file list for commit: b62e2b9212233aef389c34f44b0df2c85e2a5d00
+❯ Found 4 files
+❯ Backfilling file list for commit: bb0a35fe741bc99ae035f5a771bec6759ff9f5ba
+❯ Found 4 files
+❯ Fetching merge commits on branch main with cursor: e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1 9
+❯ Backfilling file list for commit: 802032cb69642cfc503d0c9fd234d29360920d83
+❯ Found 1 files
+❯ Backfilling file list for commit: 8cc3284317b43fdbbfd539c8efa742a0241aaf29
+❯ Found 1 files
+❯ Backfilling file list for commit: 7f5018be7a3e8df3c2c053894180855d6d8c4cc9
+❯ Found 3 files
+❯ Backfilling file list for commit: 2570d6e40a3990bb8b6c5ec1d86d2a48f09e6a1c
+❯ Found 3 files
+❯ Backfilling file list for commit: 5f8839adcf4ed5955472650d240c435082434a63
+❯ Found 7 files
+❯ Backfilling file list for commit: e75819a1cb13f02821b2a886011d5cafd2362c3b
+❯ Found 7 files
+❯ Backfilling file list for commit: cb5ee0efb71ba4b45e93449ba17d47efc2f3fbcf
+❯ Found 1 files
+❯ Backfilling file list for commit: f514495d3ebef9369099ae2c83258d65ab04a338
+❯ Found 1 files
+❯ Backfilling file list for commit: 136a00f7fe29cb3310133436d3ccea67c8e95871
+❯ Found 4 files
+❯ Backfilling file list for commit: e66608d44f38d6a7884cedad9858e49f3242bc0a
+❯ Found 4 files
+❯ Fetching merge commits on branch main with cursor: e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1 19
+❯ Backfilling file list for commit: cf9c1b9cfab96e5070fca0f39605df9265eb21ac
+❯ Found 2 files
+❯ Backfilling file list for commit: 076a6c10ba9a6a640fb4921c905fe209363528f4
+❯ Found 2 files
+❯ Backfilling file list for commit: 98a9353164fa2ee10b4aeb8eb0134dac46a5e2cb
+❯ Found 2 files
+❯ Backfilling file list for commit: 152c1d2a596671cb9e423ec7f88e73e701d9ba1f
+❯ Found 2 files
+❯ Backfilling file list for commit: ac57c6635e17f4d9dcd754d385255ec551666a03
+❯ Found 2 files
+❯ Backfilling file list for commit: ad7ed1584009411fde7380e341553a385a4402d8
+❯ Found 1 files
+❯ Backfilling file list for commit: d75125a1a796f6c646244c1e8f7624ce4fb74abb
+❯ Found 2 files
+❯ Backfilling file list for commit: be0dce3b0a0803a8e2d5ea14e8731ed46971d48f
+❯ Found 4 files
+❯ Backfilling file list for commit: 9fb568c8c3f5e641960cc80353a5dfd201697cc7
+❯ Found 1 files
+❯ Backfilling file list for commit: f9631ec5a5b95d5dfccbc4d9f060c28a0423bd9e
+❯ Found 4 files
+❯ Fetching merge commits on branch main with cursor: e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1 29
+❯ Backfilling file list for commit: 89495f080235c4202b93455641651adb66e6252d
+❯ Found 4 files
+❯ Backfilling file list for commit: 42fd4db755a009e920f8c21d84364274791940ed
+❯ Found 4 files
+❯ Backfilling file list for commit: bf6767df00b18407f2c5caac38864af61cbfce82
+❯ Found 2 files
+❯ Backfilling file list for commit: 7768c55883c4bfd010ff3ca0ae0ac6b632fe9b89
+❯ Found 1 files
+❯ Backfilling file list for commit: abe67ad3f9347c6005b65006a8c75385e5e583e8
+❯ Found 1 files
+❯ Backfilling file list for commit: b2230c84d673493fb36b23c688d925e176b6ac6d
+❯ Found 2 files
+❯ Backfilling file list for commit: 8a7c599740d04af99812ec67d27de5f1065f69b0
+❯ Found 1 files
+❯ Backfilling file list for commit: 6462934db8de641548f5c5ef6f6438199e1707df
+❯ Found 1 files
+❯ Backfilling file list for commit: f7b56ad2d4b4b4870998a9cba4015bbac6a78fa5
+❯ Found 1 files
+❯ Backfilling file list for commit: 596d1b654867181ae27a6df68e8a685603342352
+❯ Found 1 files
+✔ Splitting 32 commits by path
+✔ Building candidate release pull request for path: .
+❯ type: simple
+❯ targetBranch: main
+❯ commit could not be parsed: e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1 Merge pull request #33 from adam-benyekkou/ci/tp3-secrets-durcissement
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: 802032cb69642cfc503d0c9fd234d29360920d83 Merge pull request #32 from adam-benyekkou/docs/tp2-captures-embed
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: 7f5018be7a3e8df3c2c053894180855d6d8c4cc9 Merge pull request #31 from adam-benyekkou/chore/tp2-bonus-compose
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: 5f8839adcf4ed5955472650d240c435082434a63 Merge pull request #30 from adam-benyekkou/ci/tp2-release-please
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: cb5ee0efb71ba4b45e93449ba17d47efc2f3fbcf Merge pull request #29 from adam-benyekkou/ci/tp2-smoke-test-lisible
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: 136a00f7fe29cb3310133436d3ccea67c8e95871 Merge pull request #28 from adam-benyekkou/docs/tp2-rapport-2c
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: cf9c1b9cfab96e5070fca0f39605df9265eb21ac Merge pull request #27 from adam-benyekkou/ci/tp2-release-rollback
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: 98a9353164fa2ee10b4aeb8eb0134dac46a5e2cb Merge pull request #26 from adam-benyekkou/docs/tp2-capture-review
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: ac57c6635e17f4d9dcd754d385255ec551666a03 Merge pull request #25 from adam-benyekkou/docs/tp2-capture-attente
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: be0dce3b0a0803a8e2d5ea14e8731ed46971d48f Merge pull request #24 from adam-benyekkou/docs/tp2-rapport-deploiement
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commit could not be parsed: 89495f080235c4202b93455641651adb66e6252d Merge pull request #23 from adam-benyekkou/ci/tp2-deploiement
+❯ error message: Error: unexpected token ' ' at 1:6, valid tokens [(, !, :]
+❯ commits: 32
+✔ Considering: 32 commits
+❯ component: 
+❯ pull request title pattern: undefined
+❯ componentNoSpace: undefined
+✔ Looking for open release pull requests
+✔ found 0 open release pull requests.
+✔ Looking for snoozed release pull requests
+✔ found 0 snoozed release pull requests.
+❯ Fetching CHANGELOG.md from branch main
+❯ Fetching version.txt from branch main
+⚠ file version.txt did not exist
+❯ Fetching .release-please-manifest.json from branch main
+✔ Starting GitHub PR workflow...
+✔ Successfully found branch HEAD sha "e68b0e012c25ecbdbc42a5a166fcf6e1ab0985e1".
+✔ Successfully created branch at https://api.github.com/repos/adam-benyekkou/VinciTasks/git/refs/heads/release-please--branches--main--components--vincitasks
+✔ Got the latest commit tree
+✔ Successfully created a tree with the desired changes with SHA 5fb84d3b363f16bbf51b82bcb39229e53d72db97
+✔ Successfully created commit. See commit at https://api.github.com/repos/adam-benyekkou/VinciTasks/git/commits/21f6d042f920fae6eed606a009531432062e5e4b
+✔ Updating reference heads/release-please--branches--main--components--vincitasks to 21f6d042f920fae6eed606a009531432062e5e4b
+✔ Successfully updated reference release-please--branches--main--components--vincitasks to 21f6d042f920fae6eed606a009531432062e5e4b
+##[error]release-please failed: GitHub Actions is not permitted to create or approve pull requests. - https://docs.github.com/rest/pulls/pulls#create-a-pull-request
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
