@@ -1,0 +1,54 @@
+name: Gouvernance
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Un réglage modifié dans l'interface ne déclenche aucun push : contrôle quotidien.
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: gouvernance-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  r2:
+    name: Gouvernance (R2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Approbations requises sur main
+        run: |
+          n="$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq '
+            [.[] | select(.type == "pull_request")
+              | .parameters.required_approving_review_count] | max // 0')"
+          echo "Approbations requises sur main : $n"
+          if [ "$n" -lt 1 ]; then
+            echo "::error::R2 : main exige $n approbation, il en faut au moins 1."
+            exit 1
+          fi
+      - name: Relecteurs de l'environnement production
+        if: ${{ !cancelled() }}
+        run: |
+          # Affectation plutôt que < <(...) : un échec de l'API fait échouer l'étape (bash -e).
+          etat="$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '
+            [.protection_rules[]? | select(.type == "required_reviewers")]
+            | "\([.[].reviewers[]?] | length) \([.[].prevent_self_review] | any)"')"
+          read -r nb auto <<< "$etat"
+          echo "Relecteurs : $nb ; auto-approbation interdite : $auto"
+          ko=0
+          if [ "$nb" -lt 2 ]; then
+            echo "::error::R2 : production a $nb relecteur(s), il en faut au moins 2."
+            ko=1
+          fi
+          if [ "$auto" != "true" ]; then
+            echo "::error::R2 : prevent_self_review n'est pas à true sur production."
+            ko=1
+          fi
+          exit "$ko"
