@@ -7,9 +7,7 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---- Étape finale : uniquement le résultat de l'installation + le code ----
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
-ARG APP_VERSION=dev
-ENV APP_VERSION=${APP_VERSION} \
-    VINCITASKS_DB=/tmp/vincitasks.db \
+ENV VINCITASKS_DB=/tmp/vincitasks.db \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
@@ -21,6 +19,9 @@ RUN apt-get update \
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 
 COPY --from=build /install /usr/local
+# Déclaré tard : une nouvelle version n'invalide que les couches qui suivent, pas apt-get.
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
 WORKDIR /app
 COPY app ./app
 COPY wsgi.py .
